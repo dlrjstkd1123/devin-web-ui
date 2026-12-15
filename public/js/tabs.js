@@ -1,0 +1,121 @@
+// 대화·파일 탭
+const fileTabs = new Map(); // 워크스페이스 -> 열어 둔 파일 경로들
+const openFiles = () => {
+  if (!fileTabs.has(workspace)) fileTabs.set(workspace, []);
+  return fileTabs.get(workspace);
+};
+const fileName = (path) => path.split(/[\\/]/).at(-1);
+
+function tabAction(text, title, run) {
+  const node = el('span', 'act', text);
+  node.title = title;
+  node.onclick = (e) => { e.stopPropagation(); run(); };
+  return node;
+}
+
+// 한 탭은 네 칸 중 한 곳에만 있다. 본 화면(0)이 아닌 칸에 있는 것만 적어 둔다.
+const main = PANE ? window.parent : window;
+if (!PANE) { window.owner = new Map(); window.handoff = new Map(); window.dragItem = null; }
+const owner = main.owner;
+const keyOf = (item) => (item.file ? 'file:' + item.file : 'talk:' + item.talk.sid);
+const slotOf = (key) => owner.get(key) || 0;
+const here = (key) => slotOf(key) === SLOT; // 이 화면에 속한 탭인지
+
+function makeDraggable(tab, item) {
+  tab.draggable = true;
+  tab.ondragstart = (e) => {
+    main.dragItem = item;
+    e.dataTransfer.setData('text/plain', tab.textContent);
+    // 끌기를 시작하는 순간 화면을 바꾸면 Chrome 이 끌기를 취소하므로 한 박자 늦춘다
+    setTimeout(() => main.showDrop(true));
+  };
+  tab.ondragend = () => main.showDrop(false);
+}
+
+// 닫은 대화는 지우지 않고 탭에서만 뺀다. '닫은 대화' 에서 다시 연다
+const closedTalks = () => new Set(JSON.parse(localStorage.getItem('closedTalks') || '[]'));
+function setClosed(id, closed) {
+  const set = closedTalks();
+  closed ? set.add(id) : set.delete(id);
+  localStorage.setItem('closedTalks', JSON.stringify([...set]));
+  main.renderAll(); // 나눠 띄운 화면의 탭도 함께
+}
+function closeTalk(t) {
+  setClosed(t.sid, true);
+  if (t.sid === sid) view('');
+}
+function reopenMenu(button, talks) {
+  $('closedmenu')?.remove();
+  const menu = el('div', 'fmenu');
+  menu.id = 'closedmenu';
+  menu.popover = 'auto';
+  menu.append(el('small', '', '닫은 대화'), ...talks.map((t) => {
+    const item = el('button', '', t.title);
+    item.type = 'button';
+    item.title = t.title;
+    item.onclick = () => { menu.hidePopover(); setClosed(t.sid, false); closeFile(); openSession(t); };
+    return item;
+  }));
+  document.body.append(menu);
+  menu.showPopover();
+  const box = button.getBoundingClientRect();
+  menu.style.top = box.bottom + 6 + 'px';
+  menu.style.left = Math.max(8, Math.min(box.left, innerWidth - menu.offsetWidth - 8)) + 'px';
+}
+
+function renderTabs() {
+  const closed = closedTalks();
+  // 작업 중이거나 승인을 기다리는 대화는 닫아 둔 것이어도 보여준다
+  const mine = listed.filter((t) => here('talk:' + t.sid));
+  const hiddenTalks = mine.filter((t) => closed.has(t.sid) && !t.busy && !t.waiting);
+  const talks = mine.filter((t) => !hiddenTalks.includes(t)).map((t) => {
+    const tab = el('button', 'tab talk' + (t.sid === sid && !openPath ? ' on' : '') + (t.waiting ? ' waiting' : t.busy ? ' busy' : ''));
+    const name = el('span', 'name');
+    name.append(icon(t.locked ? 'lock' : 'chat'), t.title);
+    tab.append(name);
+    if (!t.busy && !t.waiting) tab.append(tabAction('✕', '탭에서 닫기 (대화는 지워지지 않습니다)', () => closeTalk(t)));
+    tab.type = 'button';
+    tab.title = t.locked ? t.title + '\n다른 곳(Devin IDE 등)에서 열려 있습니다. 그쪽을 닫은 뒤 눌러 주세요.' : t.title + '\n끌어서 화면 옆에 놓으면 나눠 볼 수 있습니다.';
+    tab.onclick = () => { closeFile(); openSession(t); };
+    makeDraggable(tab, { talk: t });
+    return tab;
+  });
+  const fileRow = openFiles().filter((path) => here('file:' + path)).map((path, i) => {
+    const tab = el('button', 'tab file' + (path === openPath ? ' on' : '') + (i ? '' : ' first-file'));
+    tab.append(fileIcon(fileName(path)), fileName(path) + (drafts.has(path) ? ' ✎' : ''));
+    tab.type = 'button';
+    tab.title = path + '\n끌어서 화면 옆에 놓으면 나눠 볼 수 있습니다.';
+    tab.onclick = () => openFile(path);
+    makeDraggable(tab, { file: path });
+    tab.append(tabAction('✕', '닫기', () => closeTab(path)));
+    return tab;
+  });
+  const add = el('button', 'tab', '＋ 새 대화');
+  add.type = 'button';
+  add.onclick = () => { closeFile(); $('start').click(); };
+  const nodes = [add, ...talks, ...fileRow];
+  if (hiddenTalks.length) {
+    const reopen = el('button', 'tab reopen', `⌄ 닫은 대화 ${hiddenTalks.length}`);
+    reopen.type = 'button';
+    reopen.onclick = () => reopenMenu(reopen, hiddenTalks);
+    nodes.push(reopen);
+  }
+  if (!PANE && anyPane()) {
+    const split = el('button', 'on', '✕ 분할 닫기');
+    split.id = 'splitbtn';
+    split.type = 'button';
+    split.onclick = closeAll;
+    nodes.push(split);
+  }
+  $('tabs').replaceChildren(...nodes);
+}
+
+function closeTab(path) {
+  // 저장하지 않은 수정은 버리지 않는다
+  if (drafts.has(path)) return openFile(path).then(() => showSaveState('⚠ 저장하거나 되돌린 뒤 닫아 주세요'));
+  takeFile(path);
+  if (!PANE) return renderTabs();
+  owner.delete('file:' + path);
+  if (![...owner.values()].includes(SLOT)) return setTimeout(() => main.closePane(SLOT)); // 이 화면을 없애므로 실행이 끝난 뒤에
+  showAny();
+}

@@ -1,0 +1,46 @@
+/* 서브에이전트 다이어그램 */
+#agentmodal { width:min(900px,94vw); max-height:86vh; padding:0; border:1px solid var(--line); border-radius:16px; background:#111216; color:var(--text); overflow:hidden; }
+#agentmodal[open] { display:flex; flex-direction:column; animation:rise .35s cubic-bezier(.34,1.45,.64,1); }
+#agentmodal::backdrop { background:#000a; backdrop-filter:blur(3px); }
+#agenthead { display:flex; align-items:center; justify-content:space-between; padding:12px 16px; border-bottom:1px solid var(--line); font-weight:700; }
+#agentmap { overflow:auto; padding:20px; min-height:200px; }
+.atree { display:flex; align-items:center; width:max-content; }
+.atree ul { list-style:none; margin:0; padding:0 0 0 36px; position:relative; }
+.atree ul::before { content:''; position:absolute; left:0; top:50%; width:18px; border-top:2px solid var(--softer); }
+.atree li { display:flex; align-items:center; position:relative; padding:6px 0 6px 18px; }
+.atree li::before { content:''; position:absolute; left:-18px; top:0; bottom:0; border-left:2px solid var(--softer); }
+.atree li:first-child::before { top:50%; }
+.atree li:last-child::before { bottom:50%; }
+.atree li:only-child::before { display:none; }
+.atree li::after { content:''; position:absolute; left:-18px; top:50%; width:36px; border-top:2px solid var(--softer); }
+.atree li.running::after { border-top:2px dashed var(--ok); animation:agentflow .7s ease-in-out infinite alternate; }
+@keyframes agentflow { from { opacity:.35; } }
+.anode { display:flex; flex-direction:column; align-items:flex-start; gap:2px; width:230px; flex:none; text-align:left; white-space:normal; padding:10px 12px; border-radius:12px; border:1px solid var(--line); background:#1a1b20; }
+.anode b { font-size:13px; line-height:1.35; }
+.anode .state { font-size:11px; color:var(--dim); }
+.anode small { font-size:11px; color:var(--dim); width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.anode.main { width:170px; background:#23252c; }
+.anode.running { border-color:var(--ok); box-shadow:0 0 0 0 var(--ok); animation:agentpulse 1.4s ease-in-out infinite alternate; }
+.anode.running .state { color:var(--ok); }
+.anode.done .state { color:var(--ok); }
+.anode.failed { border-color:#e5737366; }
+.anode.failed .state { color:#e57373; }
+.anode.pick { outline:2px solid #5b8cf0; }
+@keyframes agentpulse { to { box-shadow:0 0 16px -4px var(--ok); } }
+#agentdetail { border-top:1px solid var(--line); padding:12px 18px; overflow:auto; max-height:38vh; font-size:12px; }
+#agentdetail h4 { margin:0; font-size:14px; }
+#agentdetail h5 { margin:12px 0 4px; font-size:12px; color:var(--dim); }
+#agentdetail .meta { margin:2px 0; color:var(--dim); }
+#agentdetail pre { margin:0; white-space:pre-wrap; word-break:break-word; background:var(--soft); border-radius:8px; padding:8px 10px; }
+#agentdetail ol { margin:0; padding-left:20px; }
+#agentdetail ol li.failed { color:#e57373; }
+html[data-theme=light] #agentmodal { background:#fff; }
+html[data-theme=light] .anode { background:#fafafa; }
+html[data-theme=light] .anode.main { background:#f0f0f3; }
+@media (prefers-reduced-motion:reduce) { .anode.running, .atree li.running::after, #agentmodal[open] { animation:none; } }
+.atree p { margin:0 0 0 20px; max-width:420px; color:var(--dim); font-size:12px; }
+/* 맨 아래 상태 바의 버튼 */
+#now #agentopen { margin-left:auto; flex:none; font-size:12px; font-weight:600; border:1px solid var(--line); border-radius:999px; padding:6px 14px; }
+#now #agentopen.busy { border-color:var(--ok); color:var(--ok); animation:agentpulse 1.4s ease-in-out infinite alternate; }
+#now #agentopen + #stop { margin-left:0; }
+.aold { margin-top:14px; font-size:12px; color:var(--dim); background:transparent; }

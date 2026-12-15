@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Devin UI</title>
+<link rel="icon" href="/logo.png">
+<script>document.documentElement.dataset.theme = localStorage.getItem('theme') === 'light' ? 'light' : 'dark';</script>
+<link rel="stylesheet" href="/vendor/xterm.css">
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="/css/layout.css">
+<link rel="stylesheet" href="/css/sidebar.css">
+<link rel="stylesheet" href="/css/header.css">
+<link rel="stylesheet" href="/css/tabs.css">
+<link rel="stylesheet" href="/css/chips.css">
+<link rel="stylesheet" href="/css/home.css">
+<link rel="stylesheet" href="/css/chat.css">
+<link rel="stylesheet" href="/css/activity.css">
+<link rel="stylesheet" href="/css/editor.css">
+<link rel="stylesheet" href="/css/nowbar.css">
+<link rel="stylesheet" href="/css/dialog.css">
+<link rel="stylesheet" href="/css/loading.css">
+<link rel="stylesheet" href="/css/responsive.css">
+<link rel="stylesheet" href="/css/motion.css">
+<link rel="stylesheet" href="/css/theme-light.css">
+<link rel="stylesheet" href="/css/terminal.css">
+<link rel="stylesheet" href="/css/agents.css">
+</head>
+<body>
+<aside id="skills">
+  <div class="brand"><img src="/logo.png" alt="">Devin UI</div>
+  <button id="start">＋ 새 대화</button>
+  <div id="sidetabs"><button type="button" id="tabfiles">파일</button><button type="button" id="tabtools" class="on">MCP · 스킬</button></div>
+  <div id="tree" hidden></div>
+  <div id="tools">
+  <h2 class="fold" data-fold="mcp" tabindex="0">MCP 서버 <span id="mcpcount"></span><button type="button" id="mcpinfo" title="MCP 안내" aria-label="MCP 안내" popovertarget="mcphelp">ⓘ</button></h2>
+  <button id="dbadd" type="button">＋ DB MCP 생성</button>
+  <button id="mcpfile" type="button" title="이 PC의 mcp_config.json 을 열어 직접 고칩니다">MCP 설정파일 열기</button>
+  <div id="mcpnote" hidden>작업이 끝나면 MCP 변경을 적용합니다</div>
+  <div id="mcp">새 대화를 시작하면 표시됩니다</div>
+  <h2 class="fold" data-fold="skills" tabindex="0">스킬 <span id="count"></span></h2>
+  <input id="filter" placeholder="스킬 검색">
+  <div id="list"></div>
+  </div>
+</aside>
+<div id="mcphelp" popover>
+  <small>MCP 수정 안내</small>
+  <p><b>DB 관련 MCP</b> (MariaDB · Oracle · PostgreSQL)는 목록의 <b>연필 버튼</b>으로 접속 정보를 고칠 수 있습니다.</p>
+  <p><b>다른 MCP</b>는 <b>MCP 설정파일 열기</b>에서 직접 고칩니다.</p>
+</div>
+<dialog id="dbmodal">
+  <h3>DB MCP 생성</h3>
+  <form id="dbform" autocomplete="off">
+    <label>DB 종류<select name="type"><option value="mariadb">MariaDB</option><option value="oracle">Oracle</option><option value="postgresql">PostgreSQL</option></select></label>
+    <label>이름 (프로젝트명, 영문)<input name="name" required pattern="[A-Za-z0-9][A-Za-z0-9_\-]{0,29}" placeholder="project1"></label>
+    <label>IP<input name="host" required placeholder="192.168.0.10"></label>
+    <label>포트<input name="port" type="number" min="1" max="65535"></label>
+    <label>사용자<input name="user" required></label>
+    <label>비밀번호<input name="password" type="password" required autocomplete="new-password"></label>
+    <label data-for="oracle">접속 방식<select name="idKind"><option value="SID">SID</option><option value="SERVICE_NAME">서비스명</option></select></label>
+    <label><span id="dbnamelabel">DB 이름</span><input name="database" required></label>
+    <label data-for="postgresql">스키마<input name="schema" placeholder="public"></label>
+    <label data-for="oracle">Instant Client 폴더 (비우면 자동으로 찾음)<input name="libDir" placeholder="C:\oracle-mcp-client\instantclient_19_30"></label>
+    <label><input name="allowWrite" type="checkbox"> 쓰기 허용 (INSERT·UPDATE·DELETE·DDL). 끄면 조회만 됩니다</label>
+    <div id="dbstate">접속 정보는 이 PC의 index.js 에 그대로 저장됩니다.</div>
+    <div class="buttons"><button type="button" id="dbclose">닫기</button><button id="dbcheck">연결 확인</button><button type="button" id="dbcreate" disabled>생성</button></div>
+  </form>
+</dialog>
+<dialog id="agentmodal">
+  <div id="agenthead"><span>서브에이전트</span><button type="button" id="agentclose">✕ 닫기</button></div>
+  <div id="agentmap"></div>
+  <div id="agentdetail" hidden></div>
+</dialog>
+<header>
+  <select id="workspace" hidden></select>
+  <div id="wsbox" class="fsel"></div>
+  <i class="hsep" aria-hidden="true"></i>
+  <button id="addws" title=".code-workspace 파일을 골라 추가">＋ 워크스페이스</button>
+  <button id="adddir" title="폴더 하나를 골라 추가">＋ 폴더</button>
+  <span id="status" data-state="idle">대화를 시작하세요</span>
+  <div id="plan" title="요금제 사용량"></div>
+  <div id="usage" title="지금 대화가 모델의 기억 공간을 채운 비율"><div id="usagetext">대화 길이 0%</div><progress id="usagebar" max="1" value="0"></progress><span id="usagesub"></span></div>
+  <i class="hsep" aria-hidden="true"></i>
+  <div id="fontbox" class="fsel"></div>
+  <button id="termbtn" type="button" title="Devin CLI 를 터미널로 씁니다">CLI 터미널</button>
+  <button id="theme" type="button" title="라이트 / 다크 모드"></button>
+  <button id="full" title="전체화면 (Esc로 해제)">전체화면</button>
+</header>
+<section id="terminal" hidden>
+  <div id="termhead"><span id="termpath"></span><button type="button" id="termrestart">다시 시작</button><button type="button" id="termclose">✕ 채팅</button></div>
+  <div id="termhost"></div>
+</section>
+<div id="work">
+<div id="chatwrap">
+  <nav id="tabs"></nav>
+  <select id="mode" hidden disabled></select>
+  <div id="chips"></div>
+  <div id="picker" hidden>
+    <input id="modelfilter" placeholder="모델 검색">
+    <label><input type="checkbox" id="freeonly" checked> 무료만</label>
+    <div id="models"></div>
+  </div>
+  <div id="viewer" hidden>
+    <div id="viewerhead"><span id="viewername"></span><small id="viewerinfo"></small><span id="viewerstate"></span><small id="bracehint"></small>
+      <button type="button" id="revertfile" hidden>되돌리기</button>
+      <button type="button" id="overwrite" hidden>덮어쓰기</button>
+      <button type="button" id="savefile" disabled title="Ctrl+S">저장</button>
+      <button type="button" id="viewerclose">✕ 채팅</button></div>
+    <div id="code"><pre id="numbers"></pre><div id="edit"><pre id="source" aria-hidden="true"></pre><textarea id="editor" spellcheck="false" autocomplete="off" wrap="off"></textarea></div></div>
+  </div>
+  <div id="stage">
+    <div id="loading" role="status" hidden><img src="/logo.png" alt=""><i></i><span id="loadingtext"></span></div>
+    <div id="home">
+      <h1 id="recenthead" hidden>최근 워크스페이스</h1>
+      <div id="recent"></div>
+      <h1 id="favhead" hidden>자주 쓰는 스킬</h1>
+      <div class="shelf" id="shelf"></div>
+    </div>
+    <section id="chat"></section>
+  </div>
+  <div id="downwrap"><button type="button" id="todown" hidden>↓ 맨 아래로</button></div>
+  <div id="review" hidden></div>
+  <form id="form">
+    <div id="slash" hidden></div>
+    <textarea id="input" placeholder="무엇을 만들까요?  (Enter 전송 · Shift+Enter 줄바꿈)"></textarea>
+    <button id="send" title="전송" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V5M5 12l7-7 7 7"/></svg></button>
+  </form>
+</div>
+<iframe id="pane1" class="pane" title="오른쪽 위" hidden></iframe>
+<iframe id="pane2" class="pane" title="왼쪽 아래" hidden></iframe>
+<iframe id="pane3" class="pane" title="오른쪽 아래" hidden></iframe>
+<div id="vdiv" hidden></div>
+<div id="hdiv" hidden></div>
+<div id="drop" hidden><div data-slot="0">왼쪽 위</div><div data-slot="1">오른쪽 위</div><div data-slot="2">왼쪽 아래</div><div data-slot="3">오른쪽 아래</div></div>
+</div>
+<aside id="activity">
+  <h2 class="fold" data-fold="use-skill" tabindex="0">이번 요청의 스킬</h2>
+  <div id="loaded">아직 없음</div>
+  <h2 class="fold" data-fold="use-mcp" tabindex="0">이번 요청의 MCP</h2>
+  <div id="mcpuse">아직 없음</div>
+  <h2 class="fold" data-fold="use-log" tabindex="0">작업 기록</h2>
+  <div id="log"></div>
+</aside>
+<footer id="now">
+  <div id="nowcover" class="cover"></div>
+  <div class="txt"><div id="nowtitle">대기 중</div><span id="nowsub"></span></div>
+  <button type="button" id="agentopen" title="서브에이전트를 다이어그램으로 봅니다">서브에이전트</button>
+  <button id="stop" type="button" title="중지 (Ctrl+C)" disabled>■</button>
+</footer>
+<script src="/vendor/xterm.js"></script>
+<script src="/js/toast.js"></script>
+<script src="/team.js"></script>
+<script src="/js/core.js"></script>
+<script src="/js/tabs.js"></script>
+<script src="/js/split.js"></script>
+<script src="/js/session.js"></script>
+<script src="/js/home.js"></script>
+<script src="/js/chips.js"></script>
+<script src="/js/effects.js"></script>
+<script src="/js/chat.js"></script>
+<script src="/js/activity.js"></script>
+<script src="/js/skills.js"></script>
+<script src="/js/diff.js"></script>
+<script src="/js/editor.js"></script>
+<script src="/js/events.js"></script>
+<script src="/js/actions.js"></script>
+<script src="/js/db-modal.js"></script>
+<script src="/js/bindings.js"></script>
+<script src="/js/theme.js"></script>
+<script src="/js/controls.js"></script>
+<script src="/js/slash.js"></script>
+<script src="/js/terminal.js"></script>
+<script src="/js/agents.js"></script>
+<script src="/js/main.js"></script>
+</body>
+</html>

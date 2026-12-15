@@ -1,0 +1,9 @@
+# 배포 압축, 예전 화면, 내 PC 경로가 든 파일
+devin-ui.zip
+index.old.html
+workspaces.json
+*.devinui-backup
+# 팀마다 다른 값 (team.example.json 을 복사해 쓴다)
+team.json
+# 화면 확인 도구가 남기는 기록
+.playwright-mcp/

@@ -1,0 +1,24 @@
+/* 대화·파일 탭 */
+#tabs { flex:none; display:flex; gap:4px; overflow-x:auto; padding:6px 32px 0; border-bottom:1px solid var(--line); }
+.tab { flex:none; max-width:220px; overflow:hidden; text-overflow:ellipsis; background:transparent; border-radius:8px 8px 0 0; border-bottom:2px solid transparent; color:var(--dim); font-size:13px; }
+.tab.on { color:var(--text); border-bottom-color:var(--brand); background:var(--soft); }
+.tab.busy::before { content:"●"; color:var(--ok); margin-right:6px; animation:pulse 1s infinite alternate; }
+.tab.waiting::before { content:"! 승인"; color:var(--warn); margin-right:6px; font-weight:700; }
+.tab.talk::after, .tab.file::after { content:none; }
+.tab.file { display:flex; align-items:center; gap:6px; font-family:Consolas,monospace; }
+.tab.file.on { border-bottom-color:#4ea1ff; background:rgba(78,161,255,.14); }
+.tab.talk.first-file, .tab.first-file { margin-left:12px; box-shadow:-9px 0 0 -8px var(--softer); }
+.tab .act { display:inline-block; margin-left:6px; padding:0 3px; border-radius:4px; color:var(--dim); font-family:inherit; visibility:hidden; }
+.tab:hover .act, .tab.on .act { visibility:visible; }
+.tab .act:hover { background:var(--softer); color:var(--text); }
+#splitbtn { flex:none; margin-left:auto; font-size:13px; padding:2px 10px; }
+#splitbtn.on { background:var(--softer); }
+.tab { transition:color .25s, background .25s, translate .2s; }
+.tab:hover { translate:0 -2px; }
+/* 대화 탭: 제목은 줄이고 닫기 표시는 항상 보이게 */
+.tab.talk { display:flex; align-items:center; }
+.tab.talk .name { overflow:hidden; text-overflow:ellipsis; }
+.tab.talk .act { flex:none; visibility:visible; font-size:12px; padding:0 5px; }
+.tab.talk .act:hover { background:#8a3a40; color:#fff; }
+#closedmenu { position:fixed; margin:0; inset:auto; width:300px; color:var(--text); }
+#closedmenu button { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }

@@ -1,0 +1,43 @@
+/* 첫 화면: 스킬 카드 */
+#home h1 { font-size:28px; margin:16px 0 14px; letter-spacing:-.5px; }
+.shelf { display:flex; gap:20px; overflow-x:auto; padding-bottom:8px; }
+.album { flex:0 0 150px; cursor:pointer; }
+.album .cover { width:150px; height:150px; border-radius:6px; font-size:40px; margin-bottom:8px; }
+.album b { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.album small { color:var(--dim); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; font-size:12px; line-height:1.4; }
+#quick { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:4px 16px; }
+.cover { flex:none; display:grid; place-items:center; width:40px; height:40px; border-radius:4px; font-weight:800; font-size:13px; text-transform:uppercase; color:rgba(255,255,255,.92); }
+/* ===== 화려한 모션 ===== */
+.album { transition:translate .3s cubic-bezier(.34,1.8,.64,1), scale .3s cubic-bezier(.34,1.8,.64,1); }
+.album:hover { translate:0 -10px; scale:1.03; }
+.album .cover { position:relative; overflow:hidden; transition:box-shadow .3s; }
+.album .cover::after { content:''; position:absolute; inset:0; background:linear-gradient(115deg,transparent 35%,#ffffff26 50%,transparent 65%); translate:-120% 0; }
+.album:hover .cover { box-shadow:0 14px 26px #0009; }
+.album:hover .cover::after { translate:120% 0; transition:translate .7s ease; }
+#quick > * { transition:translate .25s cubic-bezier(.34,1.8,.64,1), background .25s; }
+#quick > *:hover { translate:6px 0; }
+/* ===== 네모 아이콘 없이, 글자 위주의 목록 ===== */
+.cover:not(.logo) { display:none !important; }
+#home h1 { font-size:13px; font-weight:600; letter-spacing:0; margin:14px 0 8px; color:var(--dim); background:none; -webkit-text-fill-color:currentColor; }
+#home .shelf { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:8px; overflow:visible; }
+#home .album { padding:10px 12px; border:1px solid var(--line); border-radius:10px; background:#ffffff08; transition:translate .25s cubic-bezier(.34,1.8,.64,1), border-color .2s, background .2s; }
+#home .album:hover { translate:0 -3px; scale:1; border-color:#5b8cf0; background:#ffffff10; }
+#home .album b { font-size:13px; }
+#home .album small { font-size:11px; }
+#quick { display:flex; flex-wrap:wrap; gap:6px; }
+#quick > * { padding:4px 12px; border:1px solid var(--line); border-radius:999px; cursor:pointer; }
+#quick > *:hover { translate:0 -2px; border-color:#5b8cf0; background:#ffffff10; }
+#quick .txt div { font-size:12px; }
+#quick .txt span { display:none; }
+
+/* 최근 워크스페이스: 눌러서 하던 대화를 이어 간다 */
+#recent { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:8px; margin-bottom:10px; }
+.recent { display:flex; flex-direction:column; align-items:flex-start; gap:4px; min-width:0; padding:12px 14px; border:1px solid var(--line); border-radius:12px; background:#ffffff08; text-align:left; transition:translate .25s cubic-bezier(.34,1.8,.64,1), border-color .2s, background .2s; }
+.recent:hover:not(:disabled) { translate:0 -3px; border-color:#5b8cf0; background:#ffffff10; }
+.recent b, .recent span { max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.recent b { font-size:13px; }
+.recent span { font-size:12px; font-weight:400; }
+.recent small { font-size:11px; color:var(--dim); font-weight:400; }
+#stage.enter .recent { animation:rise .6s cubic-bezier(.34,1.6,.64,1) backwards; }
+html[data-theme=light] .recent { background:#fff; }
+html[data-theme=light] .recent:hover:not(:disabled) { background:#f4f6ff; }

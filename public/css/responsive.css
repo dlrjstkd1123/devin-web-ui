@@ -1,0 +1,12 @@
+/* 좁은 화면 */
+@media (max-height:520px) {
+  body.inpane form { margin-bottom:6px; padding:3px 6px; }
+  body.inpane textarea { height:34px; padding:5px 12px; }
+  body.inpane #send { width:34px; height:34px; }
+  body.inpane #chips { padding-top:4px; padding-bottom:4px; }
+  body.inpane #home h1 { font-size:18px; margin:6px 0; }
+  body.inpane #now:not(.busy) { display:none; }
+  body.inpane #now { height:46px; }
+}
+@media (max-width:1100px) { body { grid-template-columns:var(--side,200px) minmax(0,1fr) var(--acts,260px); } }
+@media (max-width:820px) { body { grid-template-columns:minmax(0,1fr) var(--acts,220px); grid-template-areas:"top top" "stage activity" "now now"; } #skills { display:none; } }

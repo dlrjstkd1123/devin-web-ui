@@ -1,0 +1,63 @@
+/* 움직임 (애니메이션) */
+@keyframes pulse { to { opacity:.25; } }
+@keyframes run { from { left:0; width:0; } 50% { width:40%; } to { left:100%; width:0; } }
+@keyframes popin { from { opacity:0; translate:0 8px; } }
+@media (prefers-reduced-motion:reduce) {
+  #dbmodal, #dbmodal::backdrop { transition:none; }
+  #picker:not([hidden]), #slash:not([hidden]) { animation:none; }
+}
+@keyframes fadein { from { opacity:0; } }
+@keyframes hop {
+  0%, 100% { translate:0 0; scale:1.12 .86; animation-timing-function:cubic-bezier(.2,.7,.4,1); }
+  12% { translate:0 -4px; scale:.95 1.06; animation-timing-function:cubic-bezier(.2,.7,.4,1); }
+  50% { translate:0 -46px; scale:1 1; animation-timing-function:cubic-bezier(.6,0,.8,.3); }
+  88% { translate:0 -2px; scale:.95 1.07; }
+}
+@keyframes shadow { 0%, 100% { scale:1.15; opacity:1; } 50% { scale:.55; opacity:.35; } }
+@keyframes sway { 0%, 100% { rotate:-8deg; } 50% { rotate:8deg; } }
+@media (prefers-reduced-motion:reduce) { #loading img, #loading i, #now .cover.logo img { animation:none; } }
+@keyframes unfold { from { opacity:0; scale:.8; translate:0 -12px; } }
+@keyframes slidein { from { opacity:0; translate:22px 0; } }
+@keyframes rise { from { opacity:0; translate:0 26px; scale:.94; } }
+@keyframes ripple { from { scale:0; opacity:1; } to { scale:1; opacity:0; } }
+@media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } .ripple { display:none; } }
+
+/* ===== 열고 닫을 때 스르륵 ===== */
+:root { interpolate-size:allow-keywords; } /* 높이 auto 까지 부드럽게 */
+/* 눌러서 펼치는 카드 (작업 기록, 변경 파일) */
+details::details-content { block-size:0; overflow:clip; transition:block-size .28s ease, content-visibility .28s allow-discrete; }
+details[open]::details-content { block-size:auto; }
+/* 접는 구역 (왼쪽 MCP·스킬, 오른쪽 세 구역) */
+#tools > #dbadd, #tools > #mcpfile, #tools > #mcpnote, #tools > #mcp, #tools > #filter, #tools > #list, #activity > #loaded, #activity > #mcpuse, #activity > #log, .gbody {
+  overflow-y:clip; transition:height .28s ease, min-height .28s ease, margin .28s ease, padding .28s ease, border-width .28s, opacity .2s, visibility .28s, translate .25s, background .25s, box-shadow .25s;
+}
+#tools.fold-mcp > #dbadd, #tools.fold-mcp > #mcpfile, #tools.fold-mcp > #mcpnote, #tools.fold-mcp > #mcp, #tools.fold-skills > #filter, #tools.fold-skills > #list,
+#activity.fold-use-skill > #loaded, #activity.fold-use-mcp > #mcpuse, #activity.fold-use-log > #log, .gbody.closed {
+  height:0 !important; min-height:0 !important; margin-block:0 !important; padding-block:0 !important; border-block-width:0 !important; opacity:0; visibility:hidden;
+}
+/* 파일 트리 폴더 */
+.node { transition:height .18s ease, padding .18s ease, opacity .18s; }
+.node.unroll { overflow:hidden; animation:unroll .22s ease; }
+.node.rollup { overflow:hidden; height:0; padding-block:0; opacity:0; }
+@keyframes unroll { from { height:0; padding-block:0; opacity:0; } }
+/* 목록·메뉴는 닫힐 때도 */
+#picker, .fmenu, #slash { transition:opacity .16s, translate .16s, display .16s allow-discrete; }
+#picker[hidden], .fmenu[hidden], #slash[hidden] { opacity:0; translate:0 -6px; }
+/* 팝업 창 */
+dialog, dialog::backdrop { opacity:0; transition:opacity .22s ease, translate .22s ease, display .22s allow-discrete, overlay .22s allow-discrete; }
+dialog { translate:0 12px; }
+dialog[open] { opacity:1; translate:0 0; }
+dialog[open]::backdrop { opacity:1; }
+@starting-style { dialog[open] { opacity:0; translate:0 12px; } dialog[open]::backdrop { opacity:0; } }
+@media (prefers-reduced-motion:reduce) { details::details-content { transition:none; } }
+
+/* 항목 하나하나의 움직임: 올리면 살짝 나오고 아이콘이 기울고, 상태 점은 톡 튀어나온다 */
+#log .card, #activity .use { transition:translate .25s cubic-bezier(.34,1.8,.64,1), border-color .2s, box-shadow .25s; }
+#log .card:hover, #activity .use:hover { translate:-4px 0; box-shadow:0 8px 18px -10px #000; }
+.card .tkind, .use .tkind { transition:rotate .35s cubic-bezier(.34,2,.64,1), scale .35s cubic-bezier(.34,2,.64,1); }
+.card:hover .tkind, .use:hover .tkind { rotate:-8deg; scale:1.12; }
+#log .fresh .tkind { animation:pop .5s cubic-bezier(.34,2,.64,1) .15s backwards; }
+.card[data-status=completed] .tstate::before { animation:pop .45s cubic-bezier(.34,2.4,.64,1); }
+.node:hover { translate:4px 0; }
+.node { transition:height .18s ease, padding .18s ease, opacity .18s, translate .2s cubic-bezier(.34,1.8,.64,1); }
+@keyframes pop { from { scale:0; rotate:-40deg; } }

@@ -1,0 +1,30 @@
+/* DB MCP 생성 창 */
+#dbmodal { width:min(420px,92vw); max-height:90vh; padding:20px; color:inherit; background:#1c1c1c; border:1px solid #555; border-radius:16px; }
+#dbmodal::backdrop { background:#000d; }
+#dbmodal h3 { margin:0 0 12px; }
+#dbmodal form { display:block; margin:0; padding:0; background:transparent; border:0; }
+#dbmodal label { display:block; margin-bottom:10px; font-size:14px; font-weight:600; color:#fff; }
+#dbmodal label[hidden] { display:none; }
+#dbmodal input:not([type=checkbox]), #dbmodal select { display:block; box-sizing:border-box; width:100%; margin-top:3px; padding:8px 10px; font:inherit; font-weight:400; color:#fff; background:#2a2a2a; border:1px solid #666; border-radius:8px; }
+#dbmodal select option { color:#fff; background:#2a2a2a; }
+#dbmodal input::placeholder { color:#9a9a9a; }
+#dbmodal .buttons button { color:#fff; font-weight:600; }
+#dbcheck { background:#1f6feb; }
+#dbcreate { background:#1a7f37; }
+#dbmodal .buttons button:disabled { opacity:.35; cursor:default; }
+#dbstate { margin:10px 0; font-size:13px; color:#e0e0e0; white-space:pre-wrap; word-break:break-all; }
+#dbstate.bad { color:#ff7b72; }
+#dbstate.good { color:var(--ok); }
+#dbmodal .buttons { display:flex; gap:8px; justify-content:flex-end; }
+/* 모달·팝업이 부드럽게 열리고 닫힌다 */
+#dbmodal { opacity:0; translate:0 14px; scale:.96; transition:opacity .22s ease, translate .28s cubic-bezier(.2,.8,.2,1), scale .28s cubic-bezier(.2,.8,.2,1), overlay .28s allow-discrete, display .28s allow-discrete; }
+#dbmodal[open] { opacity:1; translate:0 0; scale:1; transition:opacity .18s ease, translate .45s cubic-bezier(.34,1.8,.64,1), scale .45s cubic-bezier(.34,1.8,.64,1), overlay .45s allow-discrete, display .45s allow-discrete; }
+#dbmodal::backdrop { opacity:0; transition:opacity .25s ease, overlay .28s allow-discrete, display .28s allow-discrete; }
+#dbmodal[open]::backdrop { opacity:1; }
+@starting-style {
+  #dbmodal[open] { opacity:0; translate:0 26px; scale:.88; }
+  #dbmodal[open]::backdrop { opacity:0; }
+}
+
+/* 수정할 때는 바꿀 수 없는 항목을 숨긴다 */
+#dbform.editing label:has([name=idKind]), #dbform.editing label:has([name=schema]), #dbform.editing label:has([name=libDir]), #dbform.editing label:has([name=allowWrite]) { display:none; }

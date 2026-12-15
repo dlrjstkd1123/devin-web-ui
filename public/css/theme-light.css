@@ -1,0 +1,61 @@
+/* 라이트 모드 */
+/* ===== 라이트 모드 (기본은 다크) ===== */
+html[data-theme=light] { color-scheme:light; --bg:#ffffff; --raise:#f7f7f8; --soft:rgba(0,0,0,.05); --softer:rgba(0,0,0,.09); --line:rgba(0,0,0,.11); --text:#18181b; --dim:#66666e; --ok:#15803d; --okbg:rgba(22,163,74,.12); --warn:#a85a00; --warnbg:rgba(217,119,6,.12); }
+html[data-theme=light] #chatwrap { background:radial-gradient(120% 60% at 30% 0%, #eef2ff 0%, transparent 70%); }
+html[data-theme=light] #skills { --soft:#0000000d; --softer:#00000017; --line:#e4e4e4; --dim:#6f6f77; background:#f6f6f6; }
+html[data-theme=light] #loading i { background:#0003; }
+html[data-theme=light] #loading span { color:#3f3f46; }
+html[data-theme=light] #now { background:#f1f1f3; border-top:1px solid var(--line); }
+html[data-theme=light] #stop { background:#18181b; color:#fff; }
+html[data-theme=light] #skills #sidetabs { background:#e9e9e9; }
+html[data-theme=light] #skills #sidetabs button.on { background:#fff; box-shadow:0 1px 3px #0000001f; }
+html[data-theme=light] #skills #dbadd, html[data-theme=light] #skills #mcpfile { background:#fff; }
+html[data-theme=light] #skills #dbadd:hover:not(:disabled), html[data-theme=light] #skills #mcpfile:hover:not(:disabled) { background:#fafafa; box-shadow:0 6px 14px -10px #0007; }
+html[data-theme=light] #skills #filter { background:#ebebeb; }
+html[data-theme=light] #skills .skill:hover, html[data-theme=light] #skills .mcp:hover, html[data-theme=light] #skills .node:hover:not(:disabled) { background:#ececec; }
+html[data-theme=light] #skills .skill.used, html[data-theme=light] #skills .mcp.busy { background:#fff; box-shadow:0 1px 3px #00000014; }
+html[data-theme=light] #skills .node.open { background:#e2e2e2; }
+html[data-theme=light] #skills .switch { background:#cfcfd4; }
+html[data-theme=light] #skills .switch.on { background:#16a34a; }
+html[data-theme=light] #modes { background:#00000008; border-color:#0000001a; box-shadow:none; }
+html[data-theme=light] #modes button { color:#52525b; }
+html[data-theme=light] #modes button:hover:not(:disabled) { background:#0000000d; color:#18181b; }
+html[data-theme=light] #modes button.on, html[data-theme=light] #modes button.on:hover:not(:disabled) { background:transparent; color:#fff; }
+html[data-theme=light] #modelbtn, html[data-theme=light] .fsel .fhead { background:#fff; border-color:#0000001f; }
+html[data-theme=light] #modelbtn:hover:not(:disabled), html[data-theme=light] .fsel .fhead:hover:not(:disabled), html[data-theme=light] .fsel .fhead[aria-expanded=true] { background:#f4f6ff; border-color:#5b8cf0; }
+html[data-theme=light] .fsel .fhead::after { border-color:#52525b; }
+html[data-theme=light] .fmenu, html[data-theme=light] #picker { background:#fffffff5; border-color:#0000001a; box-shadow:0 18px 44px #0000002e; }
+html[data-theme=light] .fmenu button:hover:not(:disabled), html[data-theme=light] #picker .model:hover:not(:disabled) { background:#0000000b; }
+html[data-theme=light] #chips .fmenu button.on, html[data-theme=light] #picker .model.on { color:#18181b; background:#3b6fe026; }
+html[data-theme=light] .fmenu button.on::after { color:#3b6fe0; }
+html[data-theme=light] #home .album { background:#fff; }
+html[data-theme=light] #home .album:hover, html[data-theme=light] #quick > *:hover { background:#f4f6ff; }
+html[data-theme=light] .ripple i { background:radial-gradient(circle,#0000001f,#0000000d 60%,transparent 70%); }
+html[data-theme=light] #start .ripple i { background:radial-gradient(circle,#ffffff44,transparent 70%); }
+html[data-theme=light] #dbmodal { background:#fff; border-color:#d4d4d8; }
+html[data-theme=light] #dbmodal::backdrop { background:#0007; }
+html[data-theme=light] #dbmodal label { color:#18181b; }
+html[data-theme=light] #dbmodal input:not([type=checkbox]), html[data-theme=light] #dbmodal select, html[data-theme=light] #dbmodal select option { color:#18181b; background:#fafafa; border-color:#c4c4cc; }
+html[data-theme=light] #dbmodal .buttons button { color:#18181b; }
+html[data-theme=light] #dbmodal #dbcheck, html[data-theme=light] #dbmodal #dbcreate { color:#fff; }
+html[data-theme=light] #dbstate { color:#3f3f46; }
+html[data-theme=light] #dbstate.bad { color:#c62828; }
+html[data-theme=light] #dbstate.good { color:var(--ok); }
+html[data-theme=light] #numbers { color:#9a9aa2; }
+html[data-theme=light] #source { color:#1f2328; }
+html[data-theme=light] #editor { caret-color:#111; }
+html[data-theme=light] .del { color:#c62828; }
+html[data-theme=light] .tk-c { color:#5a7d3c; }
+ html[data-theme=light] .tk-s { color:#a3421c; }
+ html[data-theme=light] .tk-k { color:#1550c0; }
+ html[data-theme=light] .tk-n { color:#1c7a4d; }
+html[data-theme=light] .tk-f { color:#7a5d00; }
+ html[data-theme=light] .tk-t { color:#0f766e; }
+ html[data-theme=light] .tk-a { color:#0b5cad; }
+ html[data-theme=light] .tk-m { color:#8b2fa8; }
+html[data-theme=light] #skills #sidetabs::before { background:#fff; box-shadow:0 1px 3px #0000001f; }
+html[data-theme=light] #skills #sidetabs button.on { background:transparent; box-shadow:none; color:var(--text); }
+html[data-theme=light] { --cta:#3d3866; --cta-hover:#4b457c; --cta-text:#ffffff; }
+html[data-theme=light] #todown { background:#fff; box-shadow:0 8px 18px -8px #0006; }
+html[data-theme=light] #todown:hover:not(:disabled) { background:#f4f4f5; }
+html[data-theme=light] ::highlight(brace) { background-color:#ffd33d80; color:#5c3d00; text-decoration:underline 2px #b7791f; }

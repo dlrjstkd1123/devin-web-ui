@@ -1,0 +1,9 @@
+/* 맨 아래 상태 바 */
+#now { grid-area:now; display:flex; align-items:center; gap:14px; padding:0 20px; background:#212121; position:relative; }
+#now.busy::before { content:""; position:absolute; top:0; left:0; height:2px; width:30%; background:var(--brand); animation:run 1.6s infinite linear; }
+#now .cover { width:48px; height:48px; }
+#stop { margin-left:auto; }
+#stop { width:44px; height:44px; padding:0; border-radius:50%; background:#fff; color:#000; }
+#now .cover.logo { background:none; }
+#now .cover.logo img { height:46px; width:auto; transform-origin:50% 90%; animation:sway 2.4s ease-in-out infinite; }
+#now.busy::before { height:3px; background:#5b8cf0; }

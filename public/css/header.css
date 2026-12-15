@@ -1,0 +1,71 @@
+/* 위쪽 바: 워크스페이스, 사용량 */
+header { grid-area:top; display:flex; gap:12px; align-items:center; padding:0 24px; }
+#usage { background:var(--raise); border:1px solid var(--softer); border-radius:10px; padding:4px 14px; line-height:1.35; white-space:nowrap; font-size:14px; font-weight:600; }
+#usage span { display:none; }
+#usagebar { display:block; width:100%; height:5px; accent-color:var(--brand); }
+#theme { white-space:nowrap; }
+/* 워크스페이스 선택 */
+#wsbox { z-index:30; min-width:0; }
+#wsbox .fhead { height:40px; max-width:420px; }
+#wsbox .fhead .li { margin:0; }
+.wsname { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+#wsbox .fmenu { left:0; right:auto; min-width:280px; max-width:460px; max-height:min(440px,70vh); transform-origin:top left; }
+#wsbox .fmenu button { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#wsbox .fmenu button.on { background:#5b8cf03d; }
+html[data-theme=light] #wsbox .fmenu button.on { background:#3b6fe026; }
+
+/* 글씨 크기: 가운데 영역만 키운다 */
+#home, #chat, #form, #review, #viewer { zoom:var(--zoom, 1); }
+#fontbox { z-index:30; flex:none; }
+#fontbox .fhead { height:40px; }
+#fontbox .fmenu button.on { background:#5b8cf03d; }
+html[data-theme=light] #fontbox .fmenu button.on { background:#3b6fe026; }
+/* 지금 상태와 요금제 사용량 */
+#status, #plan { display:flex; align-items:center; height:40px; padding:0 14px; border:1px solid var(--line); border-radius:999px; background:var(--raise); white-space:nowrap; font-size:13px; font-weight:600; }
+#status { margin-left:auto; gap:8px; min-width:0; overflow:hidden; }
+#status::before { content:""; flex:none; width:8px; height:8px; border-radius:50%; background:var(--dim); }
+#status[data-state=busy]::before { background:var(--ok); box-shadow:0 0 0 4px var(--okbg); animation:pulse .8s infinite alternate; }
+#status[data-state=warn]::before { background:var(--warn); box-shadow:0 0 0 4px var(--warnbg); }
+#plan { gap:16px; flex:none; }
+#plan:empty { display:none; }
+.meter { display:flex; align-items:center; gap:7px; }
+.meter small { font-size:11px; color:var(--dim); }
+.meter i { display:block; width:54px; height:6px; border-radius:99px; background:var(--softer); overflow:hidden; }
+.meter u { display:block; height:100%; min-width:3px; border-radius:99px; background:var(--brand); transition:width .5s ease; }
+.meter b { min-width:30px; font-size:12px; text-align:right; }
+.meter.high u { background:var(--warn); }
+.meter.high b { color:var(--warn); }
+@media (max-width:1400px) { .meter i { display:none; } .meter b { min-width:0; } }
+#usage { display:flex; flex-direction:column; justify-content:center; height:40px; padding:0 16px; border-color:var(--line); border-radius:999px; font-size:12px; }
+/* 헤더 버튼은 선택 상자(워크스페이스·글씨)와 같은 모양·동작 */
+header > button { display:flex; flex:none; align-items:center; gap:7px; height:40px; padding:0 15px; border:1px solid #ffffff24; border-radius:999px; background:#17171f; font-size:13px; font-weight:600; transition:translate .2s, scale .2s, background-color .25s, border-color .25s, box-shadow .25s; }
+header > button:hover:not(:disabled) { background:#23232f; border-color:#5b8cf0; }
+header > button .li { margin:0; transition:scale .35s cubic-bezier(.34,1.8,.64,1), rotate .35s cubic-bezier(.34,1.8,.64,1); }
+header > button:hover:not(:disabled) .li { scale:1.18; rotate:-8deg; }
+html[data-theme=light] header > button { background:#fff; border-color:#0000001f; }
+html[data-theme=light] header > button:hover:not(:disabled) { background:#f4f6ff; border-color:#5b8cf0; }
+/* 헤더 묶음 구분선 */
+.hsep { flex:none; width:1px; height:22px; background:var(--softer); }
+/* 창이 좁아지면 겹치지 않게 차례로 줄인다 (기준은 창이 아니라 헤더 너비: 사이드바를 넓혀도 같이 줄어든다) */
+header { container-type:inline-size; position:relative; z-index:40; min-width:0; }
+#wsbox { flex:0 1 auto; min-width:110px; }
+#wsbox .fhead { width:100%; min-width:0; }
+.wsname { flex:0 1 auto; }
+@container (max-width:1600px) {
+  header > * { margin-inline:-2px; }
+  header > #status { margin-left:auto; }
+  #termbtn, #theme, #full { justify-content:center; width:40px; padding:0; gap:0; font-size:0; }
+}
+@container (max-width:1300px) {
+  #plan .meter i { display:none; }
+  #plan .meter b { min-width:0; }
+  #plan, #status { padding:0 11px; }
+  #status { font-size:0; gap:0; flex:none; }
+}
+@container (max-width:1000px) {
+  #addws, #adddir { justify-content:center; width:40px; padding:0; gap:0; font-size:0; }
+  #usage, header > .hsep { display:none; }
+}
+@container (max-width:720px) {
+  #plan, #fontbox { display:none; }
+}
