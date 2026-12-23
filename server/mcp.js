@@ -75,6 +75,8 @@ function setMcpDisabled(files, name, disabled) {
 function trackMcp(h, { channel, message = '', level }) {
   if (!channel?.startsWith('MCP: ')) return;
   const name = channel.slice(5);
+  // 호출이 실패해 끊긴 서버는, '다시 접속 성공' 로그만으로는 살아난 것으로 치지 않는다
+  if (h.lost.has(name)) return;
   let status;
   if (message.includes('connected successfully')) status = 'connected';
   else if (message.startsWith('Connecting to MCP server')) status = 'connecting';
@@ -84,7 +86,21 @@ function trackMcp(h, { channel, message = '', level }) {
   emitGlobal({ type: 'mcp', name, status, message: status === 'failed' ? message : '' });
 }
 
+// 접속 로그보다 실제 도구 호출 결과가 정확하다. 연결이 끊겨 실패하면 빨간 점, 다시 성공하면 초록 점
+function trackMcpCall(h, update) {
+  if (update?.sessionUpdate !== 'tool_call_update') return;
+  const lost = update.status === 'failed' && /Failed to connect to MCP server '([^']+)'/.exec(JSON.stringify(update.content || ''))?.[1];
+  const worked = update.status === 'completed' && /^mcp__(.+?)__/.exec(update._meta?.['cognition.ai/inferenceToolName'] || '')?.[1];
+  if (lost) h.lost.add(lost);
+  else if (!worked || !h.lost.delete(worked)) return;
+  const name = lost || worked;
+  const status = lost ? 'failed' : 'connected';
+  if (h.mcp.get(name) === status) return;
+  h.mcp.set(name, status);
+  emitGlobal({ type: 'mcp', name, status, message: lost ? '연결이 끊겼습니다. Devin 을 다시 연결해 주세요.' : '' });
+}
+
 // 화면의 '설정파일 열기' 로 열고 고치는 파일. DB MCP 생성도 여기에 등록한다.
 const userMcpFile = () => mcpFiles(os.homedir())[0];
 
-module.exports = { showSkills, showConfiguredMcp, userMcpFile, mcpFiles, setMcpDisabled, trackMcp };
+module.exports = { showSkills, showConfiguredMcp, userMcpFile, mcpFiles, setMcpDisabled, trackMcp, trackMcpCall };

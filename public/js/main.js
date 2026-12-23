@@ -27,4 +27,8 @@ loadOverview(PANE ? params.get('ws') : localStorage.getItem('workspace')).then(a
   if (last) await openSession(last);
   else if (PANE && lastSid) view(lastSid);
   if (params.get('file')) await openFile(params.get('file'));
+  if (params.get('term')) termStart(false, { agent: params.get('term'), resume: params.get('resume') || undefined, title: params.get('title') || undefined });
 }).finally(() => loading('boot'));
+
+// 어느 버전인지 구분되게 창 제목에 붙인다 (public/version.js)
+if (window.APP_VERSION) document.title = `Devin UI v${window.APP_VERSION}`;

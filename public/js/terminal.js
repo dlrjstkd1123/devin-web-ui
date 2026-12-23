@@ -1,7 +1,7 @@
 // CLI 터미널: Devin CLI 를 화면 안에서 쓴다 (xterm.js 는 Devin IDE 에 들어 있는 것)
 let term = null, termId = '', termStream = null, termReplaying = false;
 let termQueue = '', termSending = false;
-let termFrom = {}, termClosing = null; // 터미널을 열 때의 대화와 워크스페이스
+let termFrom = {}, termClosing = null, termOpts = {}, termCur = null; // termCur: 지금 보이는 터미널 { key, agent } // termOpts: { agent, resume } (Claude · Codex) // 터미널을 열 때의 대화와 워크스페이스
 
 async function termCall(action, body) {
   const res = await fetch('/api/' + action, { method: 'POST', headers: { 'content-type': 'application/json', 'x-devin-ui': '1' }, body: JSON.stringify(body) }).catch(() => null);
@@ -22,6 +22,26 @@ async function termType(data) {
     await termCall('termInput', { id: termId, data: next });
   }
   termSending = false;
+}
+
+// 터미널은 탭 줄 아래, 이 칸의 나머지를 덮는다
+function termPlace() {
+  const box = $('chatwrap').getBoundingClientRect(), top = $('tabs').getBoundingClientRect().bottom;
+  Object.assign($('terminal').style, { left: box.left + 'px', top: top + 'px', width: box.width + 'px', height: Math.max(0, box.bottom - top) + 'px' });
+}
+new ResizeObserver(() => { if (!$('terminal').hidden) { termPlace(); termFit(); } }).observe($('chatwrap'));
+addEventListener('resize', () => { if (!$('terminal').hidden) termPlace(); });
+
+// 터미널을 끄지 않고 화면만 거둔다 (Claude · Codex)
+function termDetach() {
+  if ($('terminal').hidden || !termCur) return;
+  $('terminal').hidden = true;
+  termStream?.close();
+  termStream = null;
+  termId = '';
+  termCur = null;
+  termLabel();
+  renderTabs?.();
 }
 
 function termFit() {
@@ -58,16 +78,28 @@ function termLabel() {
   $('termbtn').title = open ? '터미널을 끄고, 여기서 나눈 대화를 채팅에서 이어갑니다' : '지금 대화를 Devin CLI 터미널에서 이어갑니다';
 }
 
-async function termStart(restart) {
+async function termStart(restart, opts = {}) {
+  // Devin CLI 도 터미널 탭으로 다룬다 (서버에는 도구 이름을 보내지 않는다)
+  if (!opts.agent) opts = { ...opts, agent: 'devin', resume: opts.fresh ? undefined : sid || undefined };
+  const serverAgent = opts.agent === 'devin' ? undefined : opts.agent;
   if (!window.Terminal) return toast('터미널 화면 부품이 없습니다. Devin IDE 가 설치돼 있는지 확인해 주세요.', 'error');
+  // 다른 터미널이 열려 있으면 먼저 거둔다
+  const key = 'term:' + opts.agent + ':' + (opts.resume || 'new');
+  if (!$('terminal').hidden && termCur?.key !== key) termHide();
   await termClosing;
+  termOpts = opts;
+  termCur = { key, agent: opts.agent };
+  addTermTab(opts);
+  if (opts.resume && serverAgent) unhideTalkId?.(opts.resume); // 지웠던 대화를 이어서 열면 목록에 다시 나온다
   $('terminal').hidden = false;
+  termPlace();
+  renderTabs?.();
   termLabel();
-  $('termpath').textContent = folders[0] || '';
+  $('termpath').textContent = { devin: 'Devin CLI', claude: 'Claude Code', codex: 'Codex' }[opts.agent] + ' · ' + (folders[0] || '');
   if (!term) termCreate();
   termFit();
-  if (!termId) { term.reset(); term.write('Devin CLI 를 여는 중…\r\n'); termFrom = { sid, workspace }; }
-  const opened = await termCall('termOpen', { sid, cwd: workspace, cols: term.cols, rows: term.rows, restart });
+  if (!termId) { term.reset(); term.write({ devin: 'Devin CLI', claude: 'Claude Code', codex: 'Codex' }[opts.agent] + ' 를 여는 중…\r\n'); termFrom = { sid, workspace }; }
+  const opened = await termCall('termOpen', { sid: opts.fresh ? '' : sid, cwd: workspace, cols: term.cols, rows: term.rows, restart, agent: serverAgent, resume: serverAgent ? opts.resume : undefined });
   if (!opened) return termId ? null : termHide();
   if (opened.id !== termId || !termStream || termStream.readyState === EventSource.CLOSED) {
     termStream?.close();
@@ -88,8 +120,12 @@ async function termStart(restart) {
 // 채팅으로 돌아간다: 터미널을 끄고 대화를 넘겨받는다
 function termHide() {
   if ($('terminal').hidden) return;
+  if (termCur?.agent && termCur.agent !== 'devin') return termDetach();
   $('terminal').hidden = true;
+  termCur = null;
+  dropDevinTab?.(); // Devin CLI 터미널은 끄면 탭도 함께 사라진다 (대화는 채팅으로 돌아간다)
   termLabel();
+  renderTabs?.();
   const id = termId, from = termFrom;
   if (!id) return;
   termStream?.close();
@@ -104,10 +140,10 @@ function termHide() {
 termLabel();
 $('termbtn').onclick = () => ($('terminal').hidden ? termStart(false) : termHide());
 $('termclose').onclick = termHide;
-$('termrestart').onclick = () => termStart(true);
+$('termrestart').onclick = () => termStart(true, termOpts);
 $('workspace').addEventListener('change', termHide);
 // 터미널 뒤에 가려지지 않게, 새 대화나 파일을 누르면 채팅 화면으로 돌아온다
-$('start').addEventListener('click', termHide);
+$('gitpanel').addEventListener('click', (e) => { if (e.target.closest('.gitrow')) termHide(); });
 $('tree').addEventListener('click', (e) => {
   const node = e.target.closest('.node');
   if (node && !node.querySelector('i:not(.li)').textContent) termHide(); // 폴더는 펼침 표시가 있다

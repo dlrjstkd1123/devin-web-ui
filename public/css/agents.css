@@ -44,3 +44,23 @@ html[data-theme=light] .anode.main { background:#f0f0f3; }
 #now #agentopen.busy { border-color:var(--ok); color:var(--ok); animation:agentpulse 1.4s ease-in-out infinite alternate; }
 #now #agentopen + #stop { margin-left:0; }
 .aold { margin-top:14px; font-size:12px; color:var(--dim); background:transparent; }
+
+/* 서브에이전트가 쓰는 모델 */
+.anode .amodel { align-self:flex-start; padding:1px 8px; border:1px solid var(--line); border-radius:999px; font-style:normal; font-size:11px; font-weight:600; color:var(--dim); }
+.anode .amodel.free { color:var(--ok); border-color:color-mix(in srgb, var(--ok) 40%, transparent); }
+.anode .amodel.paid { color:var(--warn); border-color:color-mix(in srgb, var(--warn) 40%, transparent); }
+
+/* 서브에이전트: 열기 버튼과 켜기/끄기를 하나의 알약으로 */
+#agentpill { display:flex; flex:none; align-items:center; margin-left:auto; padding-right:8px; border:1px solid var(--line); border-radius:999px; transition:border-color .25s; }
+#agentpill:hover { border-color:#5b8cf0; }
+#now #agentpill #agentopen { margin:0; padding:7px 12px 7px 16px; border:0; border-right:1px solid var(--line); border-radius:999px 0 0 999px; background:transparent; }
+#agentpill #subswitch { margin-left:8px; }
+#agentpill #reviewbox .fhead { gap:8px; padding:5px 8px; border:0; background:transparent; box-shadow:none; font-size:12px; white-space:nowrap; }
+#agentpill #reviewbox .fhead:hover, #agentpill #reviewbox .fhead[aria-expanded=true] { background:#ffffff12; }
+#agentpill #reviewbox .fmenu { top:auto; bottom:calc(100% + 12px); transform-origin:bottom right; white-space:nowrap; }
+#agentpill #reviewbox .fmenu[hidden] { translate:0 6px; }
+#agentpill #reviewbox .fmenu button.on { color:#fff; background:#5b8cf03d; }
+html[data-theme=light] #agentpill #reviewbox .fhead { background:transparent; }
+html[data-theme=light] #agentpill #reviewbox .fmenu button.on { color:#18181b; background:#3b6fe026; }
+#agentpill.off #reviewbox { opacity:.5; pointer-events:none; }
+#now #agentpill + #stop { margin-left:0; }

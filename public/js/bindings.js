@@ -4,8 +4,9 @@ for (const head of document.querySelectorAll('h2.fold')) {
   head.onkeydown = (event) => { if (event.key === 'Enter') head.onclick(); };
 }
 applyFolds();
-$('tabfiles').onclick = () => showSide(true);
-$('tabtools').onclick = () => showSide(false);
+$('tabfiles').onclick = () => showSide('files');
+$('tabtools').onclick = () => showSide('tools');
+$('tabgit').onclick = () => showSide('git');
 $('viewerclose').onclick = closeFile;
 for (const zone of $('drop').children) {
   zone.ondragover = (e) => { e.preventDefault(); zone.classList.add('over'); };
@@ -67,7 +68,7 @@ document.addEventListener('keydown', (e) => {
   }
 });
 window.addEventListener('beforeunload', (e) => { if (drafts.size) e.preventDefault(); });
-if (!PANE && localStorage.getItem('side') === 'files') showSide(true);
+if (!PANE && ['files', 'git'].includes(localStorage.getItem('side'))) showSide(localStorage.getItem('side'));
 $('modelfilter').oninput = renderModels;
 $('freeonly').onchange = renderModels;
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') $('picker').hidden = true; });
@@ -86,7 +87,7 @@ $('mcphelp').addEventListener('beforetoggle', (e) => {
 // 왼쪽·오른쪽 사이드바 너비: 경계를 끌어서 바꾸고, 두 번 누르면 원래대로.
 // 최소 너비는 가장 긴 이름이 잘리거나 다음 줄로 내려가지 않는 너비다.
 const root = document.documentElement;
-const sides = [['skills', '--side', 'sidew', false, '#skills :not(#tools, #tree, #tree *)'], ['activity', '--acts', 'actw', true, '#activity > h2, #loaded *, #mcpuse *']];
+const sides = [['skills', '--side', 'sidew', false, '#skills :not(#tools, #tree, #tree *, #gitpanel, #gitpanel *, #talkpanel, #talkpanel *)'], ['activity', '--acts', 'actw', true, '#activity > h2']];
 for (const [panel, name, key, fromRight, labels] of sides) {
   const box = $(panel);
   const grip = el('div', 'sidegrip');

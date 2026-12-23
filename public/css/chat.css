@@ -65,8 +65,9 @@ body.rows #chatwrap #form #input, body.inpane #form #input { height:auto; min-he
 /* 승인·되돌림·스킬 로드 알림 */
 .msg.note { display:flex; flex-wrap:wrap; align-items:center; gap:8px; white-space:normal; font-size:13px; --tone:var(--ok); }
 .msg.note.undo { --tone:var(--warn); }
-.note .badge { display:grid; place-items:center; width:20px; height:20px; border-radius:50%; color:var(--tone); background:color-mix(in srgb, var(--tone) 16%, transparent); }
-.note .badge svg { width:12px; height:12px; }
+.note .nmark { display:grid; place-items:center; width:20px; height:20px; border-radius:50%; color:var(--tone); background:color-mix(in srgb, var(--tone) 16%, transparent); }
+.note .nmark svg { width:12px; height:12px; }
+.note .nmark.dot { flex:none; box-sizing:border-box; width:8px; height:8px; min-width:8px; padding:0; margin:0 6px 0 4px; background:var(--tone); }
 .note b { font-weight:600; color:var(--tone); }
 .note .chip { padding:2px 10px; border:1px solid var(--line); border-radius:999px; background:var(--raise); font:12px Consolas,monospace; }
 
@@ -74,3 +75,12 @@ body.rows #chatwrap #form #input, body.inpane #form #input { height:auto; min-he
 .rewrite small.working { display:flex; align-items:center; gap:10px; }
 .rewrite small.working::before { content:''; flex:none; width:8px; height:8px; border-radius:50%; background:#5b8cf0; animation:pulse .8s infinite alternate; }
 .answertools .rewrite small.working button { margin-left:auto; }
+
+.answertools .recheckinfo { align-self:center; font-size:11px; color:var(--dim); }
+.answertools .recheck { margin-right:auto; }
+
+/* 답변 속 표 */
+.msg .mdtable { overflow-x:auto; margin:8px 0; white-space:normal; }
+.msg table { width:100%; border-collapse:collapse; font-size:13px; line-height:1.5; }
+.msg th, .msg td { padding:7px 10px; border:1px solid var(--line); text-align:left; vertical-align:top; }
+.msg th { background:var(--raise); font-weight:600; white-space:nowrap; }

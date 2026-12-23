@@ -25,13 +25,21 @@
 <link rel="stylesheet" href="/css/theme-light.css">
 <link rel="stylesheet" href="/css/terminal.css">
 <link rel="stylesheet" href="/css/agents.css">
+<link rel="stylesheet" href="/css/code.css">
+<link rel="stylesheet" href="/css/erd.css">
+<link rel="stylesheet" href="/css/hwpx.css">
+<link rel="stylesheet" href="/css/ut.css">
+<link rel="stylesheet" href="/css/publish.css">
+<link rel="stylesheet" href="/css/finder.css">
+<link rel="stylesheet" href="/css/talks.css">
 </head>
 <body>
 <aside id="skills">
   <div class="brand"><img src="/logo.png" alt="">Devin UI</div>
   <button id="start">＋ 새 대화</button>
-  <div id="sidetabs"><button type="button" id="tabfiles">파일</button><button type="button" id="tabtools" class="on">MCP · 스킬</button></div>
+  <div id="sidetabs"><button type="button" id="tabfiles">파일</button><button type="button" id="tabgit">변경<span id="gitcount"></span></button><button type="button" id="tabtools" class="on">MCP · 스킬</button></div>
   <div id="tree" hidden></div>
+  <div id="gitpanel" hidden></div>
   <div id="tools">
   <h2 class="fold" data-fold="mcp" tabindex="0">MCP 서버 <span id="mcpcount"></span><button type="button" id="mcpinfo" title="MCP 안내" aria-label="MCP 안내" popovertarget="mcphelp">ⓘ</button></h2>
   <button id="dbadd" type="button">＋ DB MCP 생성</button>
@@ -39,9 +47,12 @@
   <div id="mcpnote" hidden>작업이 끝나면 MCP 변경을 적용합니다</div>
   <div id="mcp">새 대화를 시작하면 표시됩니다</div>
   <h2 class="fold" data-fold="skills" tabindex="0">스킬 <span id="count"></span></h2>
+  <button id="getteam" type="button" title="Devin 에게 팀 플러그인(공통 스킬)을 지금 받아 오게 합니다">공통 스킬 받아오기</button>
+  <button id="devinlogin" type="button" hidden title="Devin CLI 에 로그인합니다 (브라우저가 열립니다)">Devin 로그인</button>
   <input id="filter" placeholder="스킬 검색">
   <div id="list"></div>
   </div>
+  <div id="talkpanel"></div>
 </aside>
 <div id="mcphelp" popover>
   <small>MCP 수정 안내</small>
@@ -66,6 +77,70 @@
     <div class="buttons"><button type="button" id="dbclose">닫기</button><button id="dbcheck">연결 확인</button><button type="button" id="dbcreate" disabled>생성</button></div>
   </form>
 </dialog>
+<dialog id="erdmodal">
+  <div class="erdhead"><b>ERD 만들기</b><span id="erdproject"></span><button type="button" id="erdclose">✕ 닫기</button></div>
+  <ol id="erdsteps"><li>파일</li><li>설명</li><li>검토</li><li>완료</li></ol>
+  <div id="erdbody"></div>
+  <div id="erdfoot"><span id="erdmsg"></span><button type="button" id="erdprev">이전</button><button type="button" id="erdnext">다음</button></div>
+</dialog>
+<dialog id="hwpxmodal">
+  <div class="erdhead"><b>보고서 만들기</b><span>HWPX · 바탕화면에 저장</span><button type="button" id="hwpxclose">✕ 닫기</button></div>
+  <ol id="hwpxsteps"><li>내용</li><li>검토</li><li>완료</li></ol>
+  <div id="hwpxbody"></div>
+  <div id="hwpxfoot"><span id="hwpxmsg"></span><button type="button" id="hwpxprev">이전</button><button type="button" id="hwpxnext">구성하기</button></div>
+</dialog>
+<dialog id="utmodal">
+  <div class="erdhead"><b>단위테스트</b><span>테스트 항목 · 엑셀</span><button type="button" id="utclose">✕ 닫기</button></div>
+  <ol id="utsteps"></ol>
+  <div id="utbody"></div>
+  <div id="utfoot"><span id="utmsg"></span><button type="button" id="utchat" hidden>대화 보기</button><button type="button" id="utprev" hidden>이전</button><button type="button" id="utnext">항목 만들기</button></div>
+</dialog>
+<dialog id="pubmodal">
+  <div class="erdhead"><b>퍼블리싱 자동화</b><span id="pubproject"></span><button type="button" id="pubclose">✕ 닫기</button></div>
+  <div id="pubbody"></div>
+  <div id="pubfoot"><span id="pubmsg"></span></div>
+</dialog>
+<dialog id="wsmodal">
+  <div class="wshead"><b>새 워크스페이스</b><button type="button" id="wsclose">✕ 닫기</button></div>
+  <div id="wslist"></div>
+  <div id="wsmsg"></div>
+  <div class="wsfoot"><button type="button" id="wsadd">＋ 폴더 추가</button><button type="button" id="wssave">저장하고 열기</button></div>
+</dialog>
+<dialog id="finder">
+  <div id="sehead">
+    <nav id="setabs"><button type="button" data-tab="all" class="on">All</button><button type="button" data-tab="classes">Classes</button><button type="button" data-tab="files">Files</button><button type="button" data-tab="symbols">Symbols</button><button type="button" data-tab="actions">Actions</button><button type="button" data-tab="text">Text</button><button type="button" data-tab="endpoints">Endpoints</button></nav>
+    <label id="senon"><input type="checkbox" id="sepath"><i></i>Include non-project items</label>
+    <button type="button" id="sefilter" class="seicon" title="Filter"></button>
+    <button type="button" id="sedock" class="seicon" title="Open in Find Window"></button>
+  </div>
+  <div id="sebar"><span id="sesearch"></span><input id="findinput" autocomplete="off" spellcheck="false"><span id="sehint">Type / to see commands</span></div>
+  <div id="findlist"></div>
+  <div id="sefoot"><span id="sewhere"></span><button type="button" id="sesplit">Open In Right Split</button></div>
+</dialog>
+<dialog id="fif">
+  <div id="fifhead"><b>Find in Files</b><span id="fifcount"></span>
+    <label id="fifmaskon"><input type="checkbox" id="fifmaskcheck"><i></i>File mask:</label>
+    <span id="fifmaskbox"><input id="fifmask" placeholder="*.java" autocomplete="off" spellcheck="false"><button type="button" id="fifmaskmenu" tabindex="-1"></button></span>
+    <button type="button" id="fiffilter" class="seicon" title="Filter"></button>
+    <button type="button" id="fifpin" class="seicon" title="Pin"></button>
+  </div>
+  <div id="fifbar"><span id="fifsearch"></span><input id="fifinput" placeholder="Search" autocomplete="off" spellcheck="false">
+    <button type="button" id="fifclear" class="fifopt" title="Clear" hidden>×</button><button type="button" id="fifwrap" class="fifopt" title="Multiline"></button><button type="button" id="fifcase" class="fifopt" title="Match Case">Cc</button><button type="button" id="fifword" class="fifopt" title="Words">W</button><button type="button" id="fifregex" class="fifopt" title="Regex">.*</button></div>
+  <div id="fifscope">
+    <button type="button" data-scope="project" class="on">In <u>P</u>roject</button><button type="button" data-scope="module"><u>M</u>odule</button><button type="button" data-scope="directory"><u>D</u>irectory</button><button type="button" data-scope="scope"><u>S</u>cope</button>
+    <select id="fifmodule" hidden></select>
+    <input id="fifdir" placeholder="Directory path" hidden autocomplete="off" spellcheck="false">
+    <select id="fifscopepick" hidden><option value="project">Project Files</option><option value="open">Open Files</option><option value="changed">Changed Files</option></select>
+    <button type="button" id="fifscopedots" class="fifdots" hidden>...</button>
+  </div>
+  <div id="fifbody"><p id="fifempty">Type search query to find in files</p><div id="fiflist" hidden></div></div>
+  <div id="fifpreview" hidden><div id="fifpvhead"><b id="fifpvname"></b><small id="fifpvdir"></small></div><div id="fifcode"></div></div>
+  <div id="fiffoot"><label id="fifnewtab"><input type="checkbox" id="fifnew"><i></i>Open results in new tab</label><span class="fifkey">Ctrl+Enter</span><button type="button" id="fifopen" disabled>Open in Find Window</button></div>
+</dialog>
+<dialog id="findwin">
+  <div id="fwhead"><div id="fwtabs"></div><button type="button" id="fwclose" title="Close">✕</button></div>
+  <div id="fwlist"></div>
+</dialog>
 <dialog id="agentmodal">
   <div id="agenthead"><span>서브에이전트</span><button type="button" id="agentclose">✕ 닫기</button></div>
   <div id="agentmap"></div>
@@ -75,12 +150,17 @@
   <select id="workspace" hidden></select>
   <div id="wsbox" class="fsel"></div>
   <i class="hsep" aria-hidden="true"></i>
-  <button id="addws" title=".code-workspace 파일을 골라 추가">＋ 워크스페이스</button>
-  <button id="adddir" title="폴더 하나를 골라 추가">＋ 폴더</button>
+  <div id="addbox" class="fsel"></div>
+  <div id="addhidden" hidden>
+    <button id="addws" title=".code-workspace 파일을 골라 추가">＋ 워크스페이스</button>
+    <button id="adddir" title="폴더 하나를 골라 추가">＋ 폴더</button>
+    <button id="newws" title="폴더 여러 개를 모아 새 워크스페이스로 저장">＋ 새 워크스페이스</button>
+  </div>
   <span id="status" data-state="idle">대화를 시작하세요</span>
   <div id="plan" title="요금제 사용량"></div>
   <div id="usage" title="지금 대화가 모델의 기억 공간을 채운 비율"><div id="usagetext">대화 길이 0%</div><progress id="usagebar" max="1" value="0"></progress><span id="usagesub"></span></div>
   <i class="hsep" aria-hidden="true"></i>
+  <div id="toolbox" class="fsel"></div>
   <div id="fontbox" class="fsel"></div>
   <button id="termbtn" type="button" title="Devin CLI 를 터미널로 씁니다">CLI 터미널</button>
   <button id="theme" type="button" title="라이트 / 다크 모드"></button>
@@ -102,11 +182,15 @@
   </div>
   <div id="viewer" hidden>
     <div id="viewerhead"><span id="viewername"></span><small id="viewerinfo"></small><span id="viewerstate"></span><small id="bracehint"></small>
+      <button type="button" id="gitdiffbtn" hidden title="마지막 커밋과 비교합니다">변경 보기</button>
       <button type="button" id="revertfile" hidden>되돌리기</button>
       <button type="button" id="overwrite" hidden>덮어쓰기</button>
       <button type="button" id="savefile" disabled title="Ctrl+S">저장</button>
       <button type="button" id="viewerclose">✕ 채팅</button></div>
+    <div id="codefind" hidden><input id="cfq" type="text" placeholder="찾기 (Enter 다음 · Shift+Enter 이전)" spellcheck="false" autocomplete="off"><span id="cfn"></span><button type="button" id="cfprev" title="이전 (Shift+Enter)">↑</button><button type="button" id="cfnext" title="다음 (Enter)">↓</button><button type="button" id="cfclose" title="닫기 (Esc)">✕</button></div>
     <div id="code"><pre id="numbers"></pre><div id="edit"><pre id="source" aria-hidden="true"></pre><textarea id="editor" spellcheck="false" autocomplete="off" wrap="off"></textarea></div></div>
+    <div id="gitdiff" hidden></div>
+    <div id="imageview" hidden></div>
   </div>
   <div id="stage">
     <div id="loading" role="status" hidden><img src="/logo.png" alt=""><i></i><span id="loadingtext"></span></div>
@@ -120,6 +204,7 @@
   </div>
   <div id="downwrap"><button type="button" id="todown" hidden>↓ 맨 아래로</button></div>
   <div id="review" hidden></div>
+  <div id="attached" hidden></div>
   <form id="form">
     <div id="slash" hidden></div>
     <textarea id="input" placeholder="무엇을 만들까요?  (Enter 전송 · Shift+Enter 줄바꿈)"></textarea>
@@ -144,12 +229,22 @@
 <footer id="now">
   <div id="nowcover" class="cover"></div>
   <div class="txt"><div id="nowtitle">대기 중</div><span id="nowsub"></span></div>
-  <button type="button" id="agentopen" title="서브에이전트를 다이어그램으로 봅니다">서브에이전트</button>
+  <div id="agentpill">
+    <button type="button" id="agentopen" title="서브에이전트를 다이어그램으로 봅니다">서브에이전트</button>
+    <span id="reviewbox" class="fsel"></span>
+  <select id="reviewlimit" hidden title="요청 하나에서 같은 파일을 몇 번까지 리뷰할지 정합니다">
+    <option value="1">리뷰 1회</option>
+    <option value="2">리뷰 2회</option>
+    <option value="0">리뷰 제한 없음</option>
+  </select>
+  <button type="button" id="subswitch" class="switch on" role="switch" aria-checked="true" aria-label="서브에이전트 사용"></button>
+  </div>
   <button id="stop" type="button" title="중지 (Ctrl+C)" disabled>■</button>
 </footer>
 <script src="/vendor/xterm.js"></script>
 <script src="/js/toast.js"></script>
 <script src="/team.js"></script>
+<script src="/version.js"></script>
 <script src="/js/core.js"></script>
 <script src="/js/tabs.js"></script>
 <script src="/js/split.js"></script>
@@ -157,11 +252,15 @@
 <script src="/js/home.js"></script>
 <script src="/js/chips.js"></script>
 <script src="/js/effects.js"></script>
+<script src="/js/code.js"></script>
 <script src="/js/chat.js"></script>
 <script src="/js/activity.js"></script>
 <script src="/js/skills.js"></script>
 <script src="/js/diff.js"></script>
 <script src="/js/editor.js"></script>
+<script src="/js/codefind.js"></script>
+<script src="/js/git.js"></script>
+<script src="/js/multi.js"></script>
 <script src="/js/events.js"></script>
 <script src="/js/actions.js"></script>
 <script src="/js/db-modal.js"></script>
@@ -169,8 +268,17 @@
 <script src="/js/theme.js"></script>
 <script src="/js/controls.js"></script>
 <script src="/js/slash.js"></script>
+<script src="/js/finder.js"></script>
+<script src="/js/talks.js"></script>
 <script src="/js/terminal.js"></script>
 <script src="/js/agents.js"></script>
+<script src="/js/tools.js"></script>
+<script src="/js/erd.js"></script>
+<script src="/js/hwpx.js"></script>
+<script src="/js/ut.js"></script>
+<script src="/js/publish.js"></script>
+<script src="/js/revise.js"></script>
+<script src="/js/pubreview.js"></script>
 <script src="/js/main.js"></script>
 </body>
 </html>

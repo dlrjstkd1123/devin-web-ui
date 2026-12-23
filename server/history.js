@@ -4,7 +4,7 @@
 const KEEP_TURNS = 20;
 const clip = (value) => {
   if (value?.type === 'diff') {
-    const big = (value.oldText?.length || 0) + (value.newText?.length || 0) > 200000;
+    const big = (value.oldText?.length || 0) + (value.newText?.length || 0) > 1000000;
     return big ? { type: 'diff', path: value.path, tooBig: true } : value;
   }
   if (typeof value === 'string') return value.length > 2000 ? value.slice(0, 2000) + '\n… (생략)' : value;

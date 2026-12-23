@@ -6,12 +6,15 @@
 //   채팅으로 돌아오면 터미널을 끄고 대화를 처음부터 다시 불러온다.
 // 아직 아무 말도 안 한 대화는 저장 전이라 이어받을 수 없어, CLI 가 새 대화를 시작하고
 // 거기서 말을 했으면 돌아올 때 그 대화를 채팅에 연다.
+const fs = require('fs');
+const os = require('os');
 const path = require('path');
 const { randomUUID } = require('crypto');
 const { DEVIN, IDE_MODULES } = require('./config');
 const { state, sessions } = require('./state');
 const { sendState, broadcastSessions, emit } = require('./events');
 const { ensureHub } = require('./hub');
+const { listTranscripts, userMessages } = require('./transcripts');
 const { ensureLive, createSession } = require('./sessions');
 
 const terminals = new Map(); // id -> { id, key, cwd, sid, known, proc, exited, buffer, clients, seen }
@@ -67,26 +70,80 @@ async function takeBack(sid) {
   broadcastSessions();
 }
 
-async function openTerminal({ cwd, cols, rows, restart, sid }) {
-  const chat = await chatOf(sid);
+// Claude Code / Codex 는 채팅과 대화를 넘겨받지 않고, 그 폴더에서 따로 실행한다
+const AGENTS = { claude: 'claude', codex: 'codex' };
+const resumeArgs = (agent, id) => (!id ? '' : agent === 'claude' ? ` --resume ${quote(id)}` : ` resume ${quote(id)}`);
+
+// Claude 터미널이 지금 열어 둔 대화 번호를 알려 주는 훅 (실행할 때만 붙이므로 사용자의 설정 파일은 건드리지 않는다)
+const TERM_DIR = path.join(process.env.LOCALAPPDATA || os.tmpdir(), 'devin-ui', 'term');
+function hookSettings() {
+  const file = path.join(path.dirname(TERM_DIR), 'claude-term.json');
+  const command = `"${process.execPath}" "${path.join(__dirname, 'term-hook.js')}"`;
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, JSON.stringify({ hooks: { SessionStart: [{ hooks: [{ type: 'command', command }] }] } }));
+  return file;
+}
+// Codex 는 훅을 쓰려면 사용자가 따로 믿음 확인을 해야 해서, 터미널 화면에 보이는 사용자의 말과 대화 파일을 맞춰 찾는다
+const strip = (s) => s.replace(/\x1b\[[0-9;?]*[ -/]*[@-~]|\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)|\x1b[()][A-Z0-9]|\x1b[=>]/g, '');
+function guessCodex(t) {
+  if (t.guess && t.guess.len === t.buffer.length && Date.now() - t.guess.at < 3000) return t.guess.id;
+  const screen = strip(t.buffer);
+  const shown = [...screen.matchAll(/› (.+?)(?= {2,}|$)/gm)].map((m) => m[1].replace(/\s+/g, ' ').trim()).filter((s) => s && !s.startsWith('Ask Codex'));
+  let best;
+  if (shown.length) {
+    for (const c of listTranscripts([t.cwd]).filter((x) => x.agent === 'codex')) {
+      const said = userMessages(c.id);
+      if (!said.length || !said.every((m) => shown.some((s) => s.startsWith(m) || m.startsWith(s)))) continue;
+      if (!best || said.length > best.n || (said.length === best.n && c.updatedAt > best.at)) best = { id: c.id, n: said.length, at: c.updatedAt };
+    }
+  }
+  t.guess = { len: t.buffer.length, at: Date.now(), id: best?.id };
+  return t.guess.id;
+}
+function liveOf(t) {
+  if (t.agent === 'codex') return guessCodex(t);
+  try { return JSON.parse(fs.readFileSync(path.join(TERM_DIR, t.id + '.json'), 'utf8')).sessionId; } catch { return undefined; }
+}
+// 열려 있는 Claude · Codex 터미널과, 지금 그 안에서 열려 있는 대화 번호
+async function liveSessions() {
+  const out = [];
+  for (const t of terminals.values()) {
+    if (t.agent) { out.push({ key: 'term:' + t.agent + ':' + (t.resume || 'new'), agent: t.agent, sessionId: liveOf(t) }); continue; }
+    // Devin CLI: 채팅에서 넘겨받은 대화는 번호를 알고, 새로 시작한 터미널은 켠 뒤에 저장된 대화를 찾는다
+    let sessionId = t.sid, title;
+    if (sessionId) title = sessions.get(sessionId)?.title;
+    else if (t.known) {
+      const made = (await savedSessions(t.cwd).catch(() => [])).filter((x) => !t.known.has(x.sessionId)).sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)))[0];
+      if (made) { sessionId = made.sessionId; title = made.title; }
+    }
+    out.push({ key: 'term:devin:' + (t.sid || 'new'), agent: 'devin', sessionId, title });
+  }
+  return out;
+}
+
+async function openTerminal({ cwd, cols, rows, restart, sid, agent, resume }) {
+  if (agent && !Object.hasOwn(AGENTS, agent)) throw new Error('알 수 없는 도구입니다.');
+  if (resume && !/^[\w-]+$/.test(String(resume))) throw new Error('잘못된 대화 번호입니다.');
+  const chat = agent ? null : await chatOf(sid);
   const s = chat && chat.turns > 0 ? chat : null; // 이어받을 대화
   if (s) cwd = s.cwd;
-  const key = s ? s.sid : cwd.toLowerCase();
+  const key = agent ? `${agent}:${resume || ''}:${cwd.toLowerCase()}` : s ? s.sid : cwd.toLowerCase();
   const old = [...terminals.values()].find((t) => t.key === key);
   if (old && !restart) return { id: old.id };
   if (s && (s.busy || s.opening)) throw new Error('답변이 끝난 뒤에 터미널을 열어 주세요.');
   if (old) await stop(old);
   const pty = loadPty();
-  const known = s ? null : new Set((await savedSessions(cwd)).map((x) => x.sessionId));
+  const known = s || agent ? null : new Set((await savedSessions(cwd)).map((x) => x.sessionId));
   if (s) {
     if (s.live && state.hub) await state.hub.request('session/close', { sessionId: s.sid });
     s.live = false;
     s.inTerminal = true;
     sendState(s);
   }
-  const env = { ...process.env };
+  const id = randomUUID();
+  const env = { ...process.env, DEVIN_UI_TERM: id };
   delete env.OPEN_BROWSER;
-  const command = `& ${quote(DEVIN)}` + (s ? ` -r ${quote(s.sid)}` : '');
+  const command = agent ? `& ${AGENTS[agent]}` + (agent === 'claude' ? ` --settings ${quote(hookSettings())}` : '') + resumeArgs(agent, resume) : `& ${quote(DEVIN)}` + (s ? ` -r ${quote(s.sid)}` : '');
   let proc;
   try {
     proc = pty.spawn('powershell.exe', ['-NoLogo', '-NoExit', '-Command', command], {
@@ -97,7 +154,7 @@ async function openTerminal({ cwd, cols, rows, restart, sid }) {
     if (s) await takeBack(s.sid);
     throw error;
   }
-  const t = { id: randomUUID(), key, cwd, sid: s?.sid, known, proc, buffer: '', clients: new Set(), seen: false };
+  const t = { id, key, cwd, agent, resume, startedAt: Date.now(), sid: s?.sid, known, proc, buffer: '', clients: new Set(), seen: false };
   t.exited = new Promise((resolve) => proc.onExit(() => {
     resolve();
     if (!terminals.delete(t.id)) return;
@@ -120,6 +177,7 @@ async function closeTerminal(id, sid) {
     return {};
   }
   await stop(t);
+  if (t.agent) return {};
   if (t.sid) {
     await takeBack(t.sid);
     return {};
@@ -128,6 +186,24 @@ async function closeTerminal(id, sid) {
     .filter((x) => !t.known.has(x.sessionId))
     .sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)))[0];
   return made ? { next: { sid: made.sessionId, cwd: made.cwd, title: made.title || '터미널 대화', updatedAt: made.updatedAt } } : {};
+}
+
+// 탭을 닫을 때: 그 폴더의 해당 도구 터미널을 끈다
+async function killTerminal({ cwds, agent, resume, createdAt }) {
+  const all = [...terminals.values()];
+  const keyOf = (c, r) => `${agent}:${r || ''}:${c.toLowerCase()}`;
+  let t;
+  for (const c of cwds) {
+    t = all.find((x) => x.key === keyOf(c, resume) || (resume && x.agent === agent && liveOf(x) === resume)); // /resume 으로 바뀐 대화도 찾는다
+    // 새로 시작한 터미널은 대화 번호를 모른다. 그 터미널이 켜진 뒤에 생긴 대화면 같은 것으로 본다
+    if (!t && (!resume || createdAt)) {
+      const fresh = all.find((x) => x.key === keyOf(c, ''));
+      if (fresh && (!createdAt || fresh.startedAt <= Date.parse(createdAt) + 2000)) t = fresh;
+    }
+    if (t) break;
+  }
+  if (t) await stop(t);
+  return {};
 }
 
 // 화면이 붙으면 지금까지의 출력을 먼저 보내고 이어서 보낸다
@@ -149,4 +225,4 @@ const writeTerminal = (id, data) => terminals.get(id)?.proc.write(String(data));
 const resizeTerminal = (id, cols, rows) => terminals.get(id)?.proc.resize(size(cols, 100), size(rows, 30));
 const closeAllTerminals = () => { for (const t of terminals.values()) t.proc.kill(); terminals.clear(); };
 
-module.exports = { openTerminal, closeTerminal, watchTerminal, writeTerminal, resizeTerminal, closeAllTerminals };
+module.exports = { liveSessions, killTerminal, openTerminal, closeTerminal, watchTerminal, writeTerminal, resizeTerminal, closeAllTerminals };

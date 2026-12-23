@@ -47,4 +47,4 @@ body.inpane .fsel .fhead, body.rows #chatwrap .fsel .fhead { padding:2px 10px; f
 .sidegrip { position:fixed; width:8px; margin-left:-4px; z-index:25; cursor:col-resize; touch-action:none; }
 .sidegrip:hover, .sidegrip.on { background:linear-gradient(90deg,transparent 3px,#5b8cf0 3px,#5b8cf0 5px,transparent 5px); }
 body.inpane .sidegrip { display:none; }
-#skills.measuring :not(#tools, #tree *), #activity.measuring h2, #activity.measuring #loaded *, #activity.measuring #mcpuse * { white-space:nowrap !important; }
+#skills.measuring :not(#tools, #tree *, #gitpanel *), #activity.measuring h2 { white-space:nowrap !important; }

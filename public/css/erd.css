@@ -1,0 +1,172 @@
+/* ERD 만들기 모달 */
+#toolbox { z-index:30; flex:none; }
+#toolbox .fhead { height:40px; }
+#toolbox .fmenu { min-width:260px; }
+#toolbox .fmenu button { white-space:nowrap; }
+#toolbox .fmenu .hint { display:block; margin-top:2px; font-size:11px; font-weight:400; color:var(--dim); }
+#erdmodal { width:min(980px,94vw); height:fit-content; max-height:min(760px,90vh); padding:0; color:var(--text); background:#1c1c1c; border:1px solid #555; border-radius:16px; overflow:hidden; }
+#erdmodal[open] { display:flex; flex-direction:column; }
+#erdmodal::backdrop { background:#000c; }
+.erdhead { display:flex; align-items:center; gap:10px; padding:14px 18px 0; }
+.erdhead span { color:var(--dim); font-size:13px; }
+.erdhead button { margin-left:auto; }
+#erdsteps { display:flex; gap:6px; margin:12px 18px 0; padding:0 0 10px; list-style:none; counter-reset:erd; border-bottom:1px solid var(--line); }
+#erdsteps li { counter-increment:erd; padding:4px 12px; border-radius:14px; font-size:13px; color:var(--dim); opacity:.5; }
+#erdsteps li::before { content:counter(erd) "  "; font-weight:700; }
+#erdsteps li.can { opacity:1; cursor:pointer; }
+#erdsteps li.on { opacity:1; color:var(--text); background:var(--softer); }
+#erdbody { flex:1; min-height:0; overflow:auto; padding:16px 18px; }
+#erdfoot { display:flex; align-items:center; gap:8px; padding:12px 18px; border-top:1px solid var(--line); }
+#erdmsg { flex:1; font-size:13px; color:var(--dim); }
+#erdmsg.bad, #erdbody .bad { color:#f7768e; }
+#erdbody .ok { color:var(--ok); }
+#erdfoot button { padding:8px 20px; font-size:13px; border-radius:10px; }
+#erdnext { min-width:104px; font-weight:700; color:#fff; background:var(--brand); border-color:transparent; }
+#erdmodal button:disabled { opacity:.35; cursor:default; }
+#erdmodal input:not([type=checkbox]), #erdmodal select, #erdmodal textarea { box-sizing:border-box; min-width:0; padding:6px 9px; font:inherit; font-size:13px; color:var(--text); background:#141414; border:1px solid #444; border-radius:8px; }
+#erdmodal select option { color:#fff; background:#2a2a2a; }
+
+.erdzones { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:12px; }
+.erdzone { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; min-height:150px; padding:14px; text-align:center; border:2px dashed #555; border-radius:14px; cursor:pointer; }
+.erdzone:hover, .erdzone.over { border-color:var(--brand); background:var(--soft); }
+.erdzone.has { border-style:solid; border-color:var(--ok); }
+.erdzone .erdfile { font-size:13px; word-break:break-all; }
+.erdzone small, .erdnote { color:var(--dim); font-size:12px; }
+.erdx { position:absolute; top:6px; right:6px; padding:0 6px; }
+.erdready { display:grid; grid-template-columns:repeat(4,1fr); margin-top:16px; border:1px solid var(--line); border-radius:12px; background:var(--soft); }
+.erdready > div { display:flex; flex-direction:column; gap:3px; padding:11px 16px; }
+.erdready > div + div { border-left:1px solid var(--line); }
+.erdready b { font-size:13px; font-weight:600; color:var(--text); }
+.erdready small { padding-left:13px; font-size:12px; color:var(--dim); }
+.erdready .ok .erddot::before { background:var(--ok); }
+.erdready .bad .erddot::before, .erdready .bad small { color:#f7768e; }
+.erdready .bad .erddot::before { background:#f7768e; }
+
+.erdrow { display:flex; flex-wrap:wrap; gap:12px; margin-bottom:12px; }
+.erdrow label { display:flex; flex-direction:column; gap:4px; min-width:0; max-width:100%; font-size:13px; font-weight:600; }
+#erdmodal #erdtext { display:block; width:100%; height:260px; resize:vertical; font-size:14px; line-height:1.6; }
+
+.erdtable { margin-bottom:14px; padding:12px; border:1px solid var(--line); border-radius:12px; background:var(--soft); }
+.erdthead { display:flex; align-items:center; gap:8px; margin-bottom:10px; }
+.erdthead .erdlogical { font-weight:700; }
+.erdthead .erddel { margin-left:auto; }
+.erdgrid { display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1.1fr) minmax(0,.8fr) 34px 34px 150px 30px; gap:5px 8px; align-items:center; }
+.erdgrid small { color:var(--dim); font-size:11px; }
+.erdgrid input[type=checkbox] { justify-self:center; }
+.erdsrc { display:flex; align-items:center; gap:5px; }
+.erdbadge { white-space:nowrap; font-size:11px; padding:2px 7px; border-radius:10px; border:1px solid currentColor; }
+.erdbadge.ok { color:var(--ok); }
+.erdbadge.mix { color:#4ea1ff; }
+.erdbadge.bad { color:#f7768e; font-weight:700; }
+.erdbadge.hand { color:var(--dim); }
+.erdok, .erddel, .erdadd { font-size:12px; padding:2px 8px; }
+.erdauto { margin:8px 0; font-size:12px; color:var(--dim); }
+.erdrel { display:flex; align-items:center; gap:8px; margin:8px 0; }
+.erdopen { display:block; margin-top:10px; font-size:13px; }
+.erdfiles { padding-left:18px; font-size:13px; line-height:1.8; }
+.erdproblems { max-height:160px; overflow:auto; padding:10px; font-size:12px; background:#141414; border-radius:8px; }
+
+@media (max-width:760px) { .erdready { grid-template-columns:1fr 1fr; } .erdzones { grid-template-columns:1fr; } #erdbody { padding:12px; } .erdgrid { min-width:640px; } .erdtable { overflow-x:auto; } }
+html[data-theme=light] #erdmodal { background:#fff; border-color:#d4d4d8; }
+html[data-theme=light] #erdmodal input:not([type=checkbox]), html[data-theme=light] #erdmodal select, html[data-theme=light] #erdmodal textarea, html[data-theme=light] #erdmodal select option { color:#18181b; background:#fff; border-color:#d4d4d8; }
+html[data-theme=light] .erdproblems { background:#f4f4f5; }
+
+/* 상태는 점으로, 켜고 끄기는 스위치로 (체크 표시는 쓰지 않는다) */
+.erddot::before { content:""; display:inline-block; width:7px; height:7px; margin-right:6px; border-radius:50%; background:currentColor; vertical-align:middle; }
+.erddot.ok::before { background:var(--ok); }
+.erddot.bad::before { background:#f7768e; }
+#erdmodal input[type=checkbox] { appearance:none; position:relative; flex:none; width:30px; height:17px; margin:0; border-radius:9px; background:#4a4a4f; cursor:pointer; transition:background .18s; }
+#erdmodal input[type=checkbox]::before { content:""; position:absolute; top:2px; left:2px; width:13px; height:13px; border-radius:50%; background:#fff; transition:translate .18s; }
+#erdmodal input[type=checkbox]:checked { background:var(--ok); }
+#erdmodal input[type=checkbox]:checked::before { translate:13px 0; }
+.erdopen { display:flex; align-items:center; gap:8px; cursor:pointer; }
+.erdcount { color:var(--ok) !important; font-size:12px; font-weight:600; }
+.erdcount.bad { color:#f7768e !important; }
+
+/* 선택창 */
+.erdsel { min-width:0; }
+.erdsel .fhead { width:100%; justify-content:space-between; gap:14px; padding:7px 14px; font-size:13px; font-weight:500; color:var(--text); border-radius:10px; }
+.erdsel .fhead span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.erdsel .fmenu { left:0; right:auto; min-width:100%; max-width:440px; max-height:260px; }
+.erdsel .fmenu.up { top:auto; bottom:calc(100% + 8px); }
+.erdsel .fmenu button { padding-right:30px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-weight:500; font-size:13px; }
+.erdrow .erdsel { width:240px; }
+.erdrel .erdsel { width:210px; }
+#erdbody[data-step="0"], #erdbody[data-step="1"] { overflow:visible; }
+
+/* 새로 만들기 / 기존 ERD 수정 */
+.erdmode { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:14px; padding:4px; border:1px solid var(--line); border-radius:14px; background:var(--soft); }
+.erdmode button { display:flex; flex-direction:column; gap:3px; padding:10px 14px; text-align:left; font-size:14px; font-weight:700; color:var(--dim); background:transparent; border:0; border-radius:10px; }
+.erdmode button small { font-size:12px; font-weight:400; }
+.erdmode button.on { color:var(--text); background:var(--softer); }
+.erdrules { margin-top:14px; padding:12px 14px; border:1px solid var(--line); border-radius:12px; background:var(--soft); }
+.erdrules textarea, .erdrules input:not([type=checkbox]) { display:block; width:100%; margin-top:8px; }
+.erdrules textarea { height:110px; resize:vertical; font-family:var(--code-font, Consolas, monospace); font-size:12px; }
+.erdrhead { display:flex; align-items:center; justify-content:space-between; font-size:13px; }
+.erdchips { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+.erdchip { padding:2px 9px; font-size:12px; border:1px solid var(--line); border-radius:10px; color:var(--dim); font-family:Consolas, monospace; }
+.erdchip.key { color:var(--text); border-color:#5b8cf0; }
+.erdsection { margin:18px 0 8px; font-size:13px; color:var(--dim); }
+.erdold { border-left:3px solid #6b6b73; }
+.erdphysro { color:var(--dim); font-family:Consolas, monospace; font-size:12px; }
+.erdkind { display:inline-block; margin:6px 0 4px; padding:1px 8px; font-size:11px; font-weight:700; border-radius:8px; }
+.erdkind.add { color:var(--ok); background:#3ddc8426; }
+.erdkind.mod { color:#4ea1ff; background:#4ea1ff26; }
+.erdkind.del { color:#f7768e; background:#f7768e26; }
+.erdupd { display:flex; align-items:center; gap:10px; margin:4px 0; font-size:13px; }
+.erdupd input { width:150px; }
+.erdupd .erdfrom, .erdcolrow .erdfrom { color:var(--dim); font-family:Consolas, monospace; font-size:12px; }
+.erddrop { color:#f7768e; }
+.erddrop span:first-child { text-decoration:line-through; }
+.erdtools { display:flex; gap:8px; margin-top:8px; }
+.erdexisting { margin-top:8px; border-top:1px solid var(--line); }
+.erdcolrow { display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1.1fr) 130px 54px 84px 60px; gap:8px; align-items:center; padding:5px 0; font-size:12px; border-bottom:1px solid var(--line); }
+.erdkeys { color:var(--dim); font-size:11px; }
+.erdsnap { font-size:11px; padding:1px 6px; color:#4ea1ff; border:1px solid #4ea1ff66; border-radius:8px; }
+.erdsrc { flex-wrap:nowrap; min-width:0; }
+.erdsrc .erdsel { flex:1 1 0; min-width:0; }
+.erdsrc .erdsel .fhead { padding:3px 9px; gap:6px; font-size:12px; border-radius:8px; }
+.erdsrc .erdok { flex:none; }
+.erdgrid { grid-template-columns:minmax(0,1.3fr) minmax(0,1.1fr) minmax(0,.8fr) 34px 34px 230px 30px; }
+#erdnext.danger { background:#d8475f; }
+
+/* 새로 생기는 것은 파란색: 새 테이블 전체, 기존 테이블에 추가하는 컬럼 */
+#erdmodal .erdnew { border-color:#4ea1ff77; background:#4ea1ff0d; }
+#erdmodal .erdnew input:not([type=checkbox]), #erdmodal .erdnewcols input:not([type=checkbox]) { color:#7bb8ff; border-color:#4ea1ff55; }
+#erdmodal .erdnew .erdauto { color:#7bb8ff; }
+html[data-theme=light] #erdmodal .erdnew input:not([type=checkbox]), html[data-theme=light] #erdmodal .erdnewcols input:not([type=checkbox]) { color:#0b5fd0; }
+#erdbody > .erdadd { display:block; margin:6px 0 20px; }
+
+/* 출처 칸: 뱃지 폭을 같게 해서 '비슷한 용어' 선택창의 시작 위치와 너비가 줄마다 같게 */
+.erdsrc .erdbadge { flex:none; box-sizing:border-box; min-width:96px; text-align:center; }
+.erdsrc .erdsel { flex:none; width:128px; }
+
+/* 관계 박스: 제목과 + 관계 버튼 사이 간격 */
+.erdtable > b { margin-right:14px; }
+
+/* 출처 뱃지 색: 용어(초록) · 단어 조합(청록) · 공공 표준단어(주황) · 신규(빨강) — 새 테이블의 파란 글자와도 겹치지 않게 */
+.erdbadge.word { color:#2ec4b6; }
+.erdbadge.gov { color:#f0a93b; }
+html[data-theme=light] .erdbadge.word { color:#0f8a7f; }
+html[data-theme=light] .erdbadge.gov { color:#b36b00; }
+
+/* 검토 화면 위의 색 설명 */
+.erdlegend { display:flex; flex-wrap:wrap; gap:6px 22px; margin:0 0 14px; padding:9px 14px; font-size:12.5px; color:var(--dim); border:1px solid var(--line); border-radius:10px; background:var(--soft); }
+.erdlegend > span { display:inline-flex; align-items:center; gap:8px; }
+.erdbadge.bad { font-weight:500; }
+
+/* 범례 점과 AI 임의 생성 뱃지 */
+.erdsdot { display:inline-block; flex:none; width:11px; height:11px; border-radius:50%; background:#6b6b73; }
+.erdsdot.ok { background:var(--ok); box-shadow:0 0 6px #3ddc8466; }
+.erdsdot.bad { background:#f7768e; box-shadow:0 0 6px #f7768e66; }
+.erdsdot.ai { background:#ff9f2e; box-shadow:0 0 6px #ff9f2e66; }
+.erdbadge.ai { color:#ff9f2e; font-weight:700; }
+button.erdsnap { cursor:pointer; background:transparent; font-family:inherit; }
+
+.erdsnap.off { color:var(--dim); border-color:var(--line); }
+
+/* 용어정의서에 넣어 내려받기 */
+.erdterms .erdrow { gap:8px; }
+.erdterms .erdround { width:200px; }
+.erdterms .erdauthor { width:140px; }
+.erdterms .erdnote { word-break:break-all; }

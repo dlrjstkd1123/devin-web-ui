@@ -75,12 +75,39 @@ function seconds(a) {
   return s < 60 ? `${s}초` : `${Math.floor(s / 60)}분 ${s % 60}초`;
 }
 
+// 어떤 모델로 도는지. price 가 'Free' 면 초록색 '무료', 요금표가 있으면 '유료'
+function modelTag(name, price) {
+  const free = price ? price === 'Free' : /free/i.test(name);
+  return el('em', 'amodel' + (free ? ' free' : price ? ' paid' : ''), price ? `${name} · ${free ? '무료' : '유료'}` : name);
+}
+// 실제 모델을 알면 그것을, 모르면 Devin 이 준 별칭을 보여준다
+const agentTag = (a) => (a.real ? modelTag(a.real.model, a.real.price) : modelTag(a.model));
+
+// 실제 모델은 서버가 Devin 기록에서 읽어 온다. 아직 모르는 것이 있을 때만 묻는다
+let askingModels = false;
+async function loadAgentModels() {
+  const asked = sid;
+  if (askingModels || !asked || ![...agents.values()].some((a) => !a.real)) return;
+  askingModels = true;
+  const found = await fetch('/api/agentModels', { method: 'POST', headers: { 'content-type': 'application/json', 'x-devin-ui': '1' }, body: JSON.stringify({ sid: asked }) })
+    .then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+  askingModels = false;
+  if (sid !== asked) return;
+  let changed = false;
+  for (const [id, real] of Object.entries(found)) {
+    const a = agents.get(id);
+    if (a && a.real?.model !== real.model) { a.real = real; changed = true; }
+  }
+  if (changed) renderAgents();
+}
+
 function agentNode(a) {
   const node = el('button', `anode ${a.status}${a.id === agentPick ? ' pick' : ''}`);
   node.type = 'button';
   const now = [...a.steps.values()].reverse().find((s) => s.status !== 'completed' && s.status !== 'failed');
   node.append(el('b', '', a.title || '서브에이전트'));
   node.append(el('span', 'state', [AGENT_STATE[a.status], seconds(a), a.steps.size ? `도구 ${a.steps.size}회` : ''].filter(Boolean).join(' · ')));
+  if (a.real || a.model) node.append(agentTag(a));
   node.append(el('small', '', a.status === 'running' ? now?.title || '생각하는 중…' : a.summary || a.task || ''));
   node.onclick = () => { agentPick = agentPick === a.id ? '' : a.id; renderAgents(); };
   return node;
@@ -103,14 +130,18 @@ function agentBranch(list, parent) {
 function renderAgents() {
   const list = agentList();
   const running = list.filter((a) => a.status === 'running').length;
-  $('agentopen').textContent = running ? `● 서브에이전트 ${running}개 실행 중` : '서브에이전트';
+  setText($('agentopen'), running ? `● 서브에이전트 ${running}개 실행 중` : '서브에이전트');
   $('agentopen').classList.toggle('busy', running > 0);
   clearInterval(agentClock);
   if (!$('agentmodal').open) return;
+  loadAgentModels();
   if (running) agentClock = setInterval(renderAgents, 1000); // 걸린 시간을 갱신한다
 
   const root = el('div', 'anode main' + (busy ? ' running' : ''));
   root.append(el('b', '', '메인 에이전트'), el('span', 'state', busy ? '작업 중' : '대기'), el('small', '', `서브에이전트 ${list.length}개`));
+  const chosen = config.find((c) => c.id === 'model');
+  const chosenName = chosen?.options?.find((o) => o.value === chosen.currentValue)?.name;
+  if (chosenName) root.insertBefore(modelTag(chosenName, prices[chosen.currentValue]), root.lastChild);
   const tree = el('div', 'atree');
   tree.append(root);
   // 실행 중이거나 이번 요청의 것만 펼친다. 아래에 딸린 것이 보이면 그 위도 보여준다
@@ -132,7 +163,7 @@ function renderAgents() {
   const detail = $('agentdetail');
   detail.hidden = !picked;
   if (!picked) return;
-  detail.replaceChildren(el('h4', '', picked.title), el('p', 'meta', [picked.profile, picked.model, picked.background ? '백그라운드' : ''].filter(Boolean).join(' · ')));
+  detail.replaceChildren(el('h4', '', picked.title), el('p', 'meta', [picked.profile, picked.real ? `${picked.model} → ${picked.real.model}` : picked.model, picked.background ? '백그라운드' : ''].filter(Boolean).join(' · ')));
   if (picked.task) detail.append(el('h5', '', '맡긴 일'), el('pre', '', picked.task));
   if (picked.steps.size) {
     const steps = el('ol');
@@ -146,3 +177,55 @@ function renderAgents() {
 $('agentopen').onclick = () => { $('agentmodal').showModal(); renderAgents(); cascade(document.querySelectorAll('#agentmap .anode')); };
 $('agentclose').onclick = () => $('agentmodal').close();
 $('agentmodal').onclose = () => clearInterval(agentClock);
+
+// 서브에이전트 켜기/끄기 스위치
+function showSubagents(on) {
+  $('subswitch').classList.toggle('on', on);
+  $('subswitch').setAttribute('aria-checked', String(on));
+  $('agentpill').classList.toggle('off', !on);
+  $('subswitch').title = (on ? '서브에이전트 켜짐. 누르면 끕니다' : '서브에이전트 꺼짐. 누르면 켭니다') + ' (이 PC 의 Devin 전체에 적용)';
+}
+const loadSubagents = () => fetch('/subagents').then((r) => r.json()).then((s) => {
+  showSubagents(s.on);
+  $('reviewlimit').value = String(s.limit ?? 1);
+  renderReviewLimit();
+}).catch(() => {});
+// 다른 선택창과 같은 모양으로. 값은 숨긴 select 가 맡는다. 화면 아래에 있어 위로 펼친다
+function renderReviewLimit() {
+  const select = $('reviewlimit');
+  const head = el('button', 'fhead', select.selectedOptions[0].textContent);
+  head.type = 'button';
+  head.title = select.title;
+  head.setAttribute('aria-expanded', 'false');
+  const menu = el('div', 'fmenu');
+  menu.hidden = true;
+  menu.append(el('small', '', '같은 파일 리뷰 횟수'), ...[...select.options].map((o) => {
+    const item = el('button', o.selected ? 'on' : '', o.textContent);
+    item.type = 'button';
+    item.onclick = () => {
+      closeMenus();
+      if (o.value === select.value) return;
+      select.value = o.value;
+      renderReviewLimit();
+      post('reviewLimit', { limit: Number(o.value) });
+    };
+    return item;
+  }));
+  head.onclick = () => {
+    const show = menu.hidden;
+    closeMenus();
+    menu.hidden = !show;
+    head.setAttribute('aria-expanded', String(show));
+  };
+  $('reviewbox').replaceChildren(head, menu);
+}
+$('subswitch').onclick = async (event) => {
+  event.preventDefault();
+  const result = await post('subagents', { on: !$('subswitch').classList.contains('on') });
+  if (!result) return;
+  showSubagents(result.on);
+  if (result.later) addMessage('skillnote', `지금 작업이 끝나면 서브에이전트 ${result.on ? '켜기' : '끄기'}를 적용합니다`);
+};
+// 다른 창이나 Devin IDE 에서 바꿨을 수 있으므로 돌아올 때 다시 읽는다
+window.addEventListener('focus', loadSubagents);
+loadSubagents();

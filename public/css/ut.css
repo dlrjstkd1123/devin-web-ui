@@ -1,0 +1,45 @@
+/* 단위테스트 모달: 보고서 모달과 같은 모양 */
+#utmodal { width:min(980px,94vw); height:fit-content; max-height:min(760px,90vh); padding:0; color:var(--text); background:#1c1c1c; border:1px solid #555; border-radius:16px; overflow:hidden; }
+#utmodal[open] { display:flex; flex-direction:column; }
+#utmodal::backdrop { background:#000c; }
+#utsteps { display:flex; gap:6px; margin:12px 18px 0; padding:0 0 10px; list-style:none; counter-reset:erd; border-bottom:1px solid var(--line); }
+#utsteps li { counter-increment:erd; padding:4px 12px; border-radius:14px; font-size:13px; color:var(--dim); opacity:.5; }
+#utsteps li::before { content:counter(erd) "  "; font-weight:700; }
+#utsteps li.can { opacity:1; cursor:pointer; }
+#utsteps li.on { opacity:1; color:var(--text); background:var(--softer); }
+#utbody { flex:1; min-height:0; overflow:auto; padding:16px 18px; }
+#utfoot { display:flex; align-items:center; gap:8px; padding:12px 18px; border-top:1px solid var(--line); }
+#utmsg { flex:1; font-size:13px; color:var(--dim); }
+#utmsg.bad, #utbody .bad { color:#f7768e; }
+#utmsg.bad, #utbody .bad { color:#f7768e; }
+#utbody .ok { color:var(--ok); }
+#utfoot button { padding:8px 20px; font-size:13px; border-radius:10px; }
+#utnext { min-width:104px; font-weight:700; color:#fff; background:var(--brand); border-color:transparent; }
+#utmodal button:disabled { opacity:.35; cursor:default; }
+#utmodal input:not([type=checkbox]), #utmodal select, #utmodal textarea { box-sizing:border-box; min-width:0; padding:6px 9px; font:inherit; font-size:13px; color:var(--text); background:#141414; border:1px solid #444; border-radius:8px; }
+#utmodal .utparts textarea { min-height:0; height:auto; }
+#utmodal .utadd { font-size:12px; padding:3px 10px; margin-top:2px; }
+#utmodal .erdsel .fhead, #utmodal input:not([type=checkbox]) { box-sizing:border-box; height:36px; }
+#utmodal .utsechead button, #utmodal .utitem > button { box-sizing:border-box; height:36px; }
+#utmodal { width:min(940px,94vw); }
+#utmodal textarea { width:100%; resize:vertical; }
+.utfield { display:flex; flex-direction:column; gap:4px; margin-bottom:12px; font-size:13px; font-weight:600; }
+.utfield input { width:100%; }
+.utfield textarea { min-height:110px; }
+.utrole { margin-bottom:14px; padding:12px; border:1px solid var(--line); border-radius:12px; background:var(--soft); }
+.utrolehead { display:flex; align-items:baseline; gap:10px; margin-bottom:8px; }
+.utrolehead span { color:var(--dim); font-size:12px; }
+.uttable { display:grid; grid-template-columns:34px 56px 190px 1fr 36px; gap:6px 8px; align-items:start; }
+.uth { font-size:12px; color:var(--dim); font-weight:600; }
+.utno { padding-top:8px; text-align:center; color:var(--dim); font-size:12px; }
+#utmodal .uttable textarea { min-height:0; height:auto; }
+#utmodal .uttable button { box-sizing:border-box; height:36px; }
+.utdone { position:sticky; bottom:0; padding-top:6px; background:#1c1c1c; }
+#utmodal .erdsel .fhead, #utmodal input:not([type=checkbox]) { box-sizing:border-box; height:36px; }
+
+.utno.first { align-self:stretch; display:flex; align-items:center; justify-content:center; padding-top:0; color:var(--text); font-weight:700; font-size:13px; border:1px solid var(--line); border-radius:8px; background:rgba(255,255,255,.03); }
+.utno.ser { font-variant-numeric:tabular-nums; }
+.utrole .hwpxadd { margin-top:12px; }
+#utmodal .uttable textarea { resize:none; }
+#utmodal .uttable textarea::-webkit-resizer { display:none; }
+.uttable ::-webkit-scrollbar-corner { background:transparent; }

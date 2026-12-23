@@ -11,6 +11,7 @@ async function loadOverview(cwd) {
   const chosen = data.workspaces.find((w) => w.id === workspace);
   folders = chosen.folders;
   renderTree();
+  loadGit(); // '변경' 탭은 5초 확인을 기다리지 않고 바로 채운다
   $('workspace').replaceChildren(...data.workspaces.map((w) => new Option(w.name + (w.folders.length > 1 ? ` (폴더 ${w.folders.length})` : ''), w.id, false, w.id === workspace)));
   $('workspace').title = folders.join('\n');
   renderWorkspace();

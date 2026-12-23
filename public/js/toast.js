@@ -8,6 +8,7 @@ const toast = (() => {
     .toast.success { background:#12391f; border-color:#4ade80; }
     .toast.error { background:#4a1414; border-color:#ff5c5c; }
     .toast.warning { background:#46300a; border-color:#ffa726; }
+    .toast i.sd { margin:.4em 0 0; }
     .toast.gone { opacity:0; translate:0 -10px; }
     @keyframes toastin { from { opacity:0; translate:0 -18px; } }
     @media (prefers-reduced-motion:reduce) { .toast { animation:none; transition:none; } }
@@ -18,12 +19,12 @@ const toast = (() => {
   box.popover = 'manual'; // 모달보다 위에 뜨게 한다
   box.setAttribute('aria-live', 'polite');
   document.body.append(box);
-  const icons = { success: '✔', error: '✖', warning: '⚠' };
+  const icons = { success: '●', error: '✖', warning: '⚠' };
 
   return (message, type = 'success') => {
     const item = document.createElement('div');
     item.className = `toast ${type}`;
-    item.textContent = `${icons[type] || ''} ${message}`;
+    setText(item, `${icons[type] || ''} ${message}`);
     const remove = () => {
       item.classList.add('gone');
       setTimeout(() => {

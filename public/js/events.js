@@ -18,6 +18,21 @@ function toolRow(id, d) {
   row.append(badge, text, el('span', 'tstate'));
   return row;
 }
+// 작업 기록은 요청별로 묶는다. 새 요청이 오면 지난 묶음은 접는다 (직접 펼치거나 접은 것은 그대로 둔다)
+let logGroup = null;
+function startLogGroup(text) {
+  for (const old of $('log').querySelectorAll('.lturn')) if (!old.dataset.kept) old.open = false;
+  const group = el('details', 'lturn');
+  group.open = true;
+  const head = el('summary', 'logturn');
+  // 수정 요청은 안내문이 모두 같으므로 사용자가 적은 내용을 제목으로 쓴다
+  head.append(el('span', '', /^요청: (.+)$/m.exec(text)?.[1] || text), el('em', 'lcount'));
+  head.title = text.slice(0, 600);
+  head.onclick = () => { group.dataset.kept = '1'; };
+  group.append(head);
+  $('log').append(group);
+  logGroup = group;
+}
 function renderTool(update) {
   if (trackAgent(update)) return;
   let t = tools.get(update.toolCallId);
@@ -25,7 +40,9 @@ function renderTool(update) {
     t = { data: {}, node: el('details', 'card') };
     tools.set(update.toolCallId, t);
     if (ready) t.node.classList.add('fresh');
-    $('log').append(t.node);
+    const group = logGroup?.isConnected ? logGroup : null;
+    (group || $('log')).append(t.node);
+    if (group) group.querySelector('.lcount').textContent = `${group.querySelectorAll(':scope > .card').length}개`;
   }
   for (const [key, value] of Object.entries(update)) if (value != null) t.data[key] = value;
   const d = t.data;
@@ -78,6 +95,7 @@ function onUpdate(u) {
     scroll($('stage'));
   } else if (u.sessionUpdate === 'tool_call' || u.sessionUpdate === 'tool_call_update') {
     bubble = null;
+    trackReview(u);
     renderTool(u);
   } else if (u.sessionUpdate === 'available_commands_update') {
     skillsFromChat = true;
@@ -129,7 +147,7 @@ function handle(e) {
   else if (e.type === 'reset') {
     pending.clear();
     skillsFromChat = false; skills = new Map(); loadedNow = new Map(); used = new Set(); tools = new Map();
-    bubble = null; ready = false; busy = false;
+    bubble = null; ready = false; busy = false; resetReview();
     $('chat').replaceChildren(); $('log').replaceChildren();
     resetAgents();
     mcp = new Map(); calls = new Map(); config = []; diffs = new Map(); changes = []; renderReview(); $('mcpnote').hidden = true; $('picker').hidden = true; renderUsage();
@@ -163,8 +181,9 @@ function handle(e) {
     followChat(); // 내가 보낸 글은 바로 보이게
     busy = true; bubble = null; loadedNow = new Map(); calls = new Map(); renderLoaded(); renderUse();
     addAnswerTools();
-    addMessage('user', e.text);
-    $('log').append(el('div', 'logturn', e.text)); // 어느 요청에서 한 일인지 나눠 보여준다
+    resetReview();
+    linkAttached(addMessage('user', e.text));
+    startLogGroup(e.text); // 어느 요청에서 한 일인지 나눠 보여준다
     setState('작업 중…');
   } else if (e.type === 'turn_end') {
     busy = false; bubble = null;
@@ -189,7 +208,7 @@ function handle(e) {
     $('mcpnote').hidden = true;
     for (const info of mcp.values()) info.status = 'configured';
     renderMcp();
-    setState('MCP 변경 적용 중…');
+    setState('설정 적용 중…');
   }
   else if (e.type === 'changes') { changes = e.list; renderReview(); refreshFiles(); }
   else if (e.type === 'reviewed') {

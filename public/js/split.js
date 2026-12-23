@@ -40,6 +40,7 @@ function takeFile(path) {
 
 // 보고 있던 탭이 옮겨 가면, 이 화면에 남은 것 중 바로 열 수 있는 것을 보여 준다
 function showAny() {
+  if (typeof termCur !== 'undefined' && termCur && !here(termCur.key)) termDetach();
   if (openPath && here('file:' + openPath)) return renderTabs();
   const current = listed.find((t) => t.sid === sid && here('talk:' + t.sid));
   closeFile();
@@ -55,7 +56,8 @@ function openIn(slot, item) {
   if (!slot) return openLeft(item);
   const pane = $('pane' + slot);
   if (paneOpen(slot) && pane.contentWindow.openInPane) return pane.contentWindow.openInPane(item);
-  pane.src = '/?' + new URLSearchParams({ pane: slot, ws: workspace, ...(item.file ? { file: item.file } : { sid: item.talk.sid }) });
+  const target = item.file ? { file: item.file } : item.term ? { term: item.term.agent, ...(item.term.resume ? { resume: item.term.resume } : {}), ...(item.term.title ? { title: item.term.title } : {}) } : { sid: item.talk.sid };
+  pane.src = '/?' + new URLSearchParams({ pane: slot, ws: workspace, ...target });
   pane.hidden = false;
 }
 
@@ -78,6 +80,8 @@ function closeAll() { SLOTS.forEach(closePane); }
 function renderAll() { for (const slot of [0, ...SLOTS]) if (!slot || paneOpen(slot)) windowOf(slot)?.renderTabs?.(); }
 
 function openLeft(item) {
+  if (item.term) { closeFile(); return termStart(false, item.term); }
+  termHide();
   if (item.file) return openFile(item.file);
   closeFile();
   return openSession(item.talk);
@@ -100,6 +104,7 @@ async function splitLeft(item) {
 function moveTab(item, slot) {
   const key = keyOf(item);
   const from = slotOf(key);
+  if (item.term && termCur?.key === key && slot !== from) termDetach(); // 돌고 있는 터미널은 그대로 두고 화면만 거둔다
   if (slot === from) return openIn(slot, item);
   if (item.file) {
     const draft = windowOf(from).takeFile(item.file);
@@ -127,7 +132,9 @@ function showDrop(visible) {
 }
 
 // 분할된 화면에서 부모가 부르는 함수
-function openInPane({ file, talk }) {
+function openInPane({ file, talk, term }) {
+  if (term) { closeFile(); return termStart(false, term); }
+  termHide();
   if (file) return openFile(file);
   closeFile();
   if (talk) openSession(talk);

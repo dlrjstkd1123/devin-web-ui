@@ -27,9 +27,19 @@
 #loaded, #mcpuse { font-size:12px; color:var(--dim); }
 #loaded .use, #mcpuse .use { color:var(--text); }
 /* 작업 기록: 한 일 하나가 카드 하나 */
-#log > .fresh { animation:slidein .4s ease-out; }
-.logturn { display:block; margin:14px 0 8px; font-size:12px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; padding:5px 10px; border-radius:8px; background:var(--soft); }
-.logturn:has(+ .logturn), .logturn:last-child { display:none; }
+#log .fresh { animation:slidein .4s ease-out; }
+/* 요청별 묶음: 제목을 누르면 접힌다 */
+.lturn:not(:has(.card)) { display:none; }
+.logturn { display:flex; align-items:center; gap:8px; margin:10px 0 8px; padding:6px 10px; font-size:12px; font-weight:600; list-style:none; cursor:pointer; border-radius:8px; background:var(--soft); }
+.logturn:hover { background:var(--softer); }
+.logturn::-webkit-details-marker { display:none; }
+.logturn span { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.lcount, .ucount { flex:none; font-style:normal; font-weight:400; font-size:11px; color:var(--dim); }
+/* 펼침 표시: 접혀 있으면 옆을, 펼치면 아래를 본다 */
+.logturn::before, .use > .uhead::after { content:'⌄'; flex:none; width:10px; line-height:1; color:var(--dim); rotate:-90deg; transition:rotate .25s; }
+.lturn[open] > .logturn::before, .use[open] > .uhead::after { rotate:0deg; }
+.use > .uhead { list-style:none; cursor:pointer; }
+.use > .uhead::-webkit-details-marker { display:none; }
 .card { margin-bottom:6px; border:1px solid var(--line); border-radius:12px; background:var(--raise); overflow:hidden; font-size:12px; }
 .card:hover { border-color:var(--softer); }
 .card summary { display:flex; align-items:center; gap:10px; padding:8px 10px; cursor:pointer; list-style:none; }

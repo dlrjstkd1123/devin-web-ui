@@ -18,5 +18,7 @@ $('form').onsubmit = async (event) => {
   $('input').value = '';
   closeSlash();
   if (!sid && !(await startChat())) { $('input').value = text; return; }
-  if (!(await post('prompt', { text }))) $('input').value = text;
+  const files = attachedText();
+  clearAttached();
+  if (!(await post('prompt', { text: text + files }))) { $('input').value = text; for (const m of files.matchAll(/^- (.+)$/gm)) attach(m[1]); }
 };

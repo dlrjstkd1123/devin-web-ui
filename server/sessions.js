@@ -2,12 +2,12 @@
 const { state, sessions, clients } = require('./state');
 const { send, broadcast, emit, summary, stateOf } = require('./events');
 const { showConfiguredMcp } = require('./mcp');
-const { changesOf } = require('./changes');
+const { changesOf, loadChanges } = require('./changes');
 const { compact } = require('./history');
 const { ensureHub } = require('./hub');
 
 function createSession(sid, cwd, title) {
-  const s = { sid, cwd, title, history: [], meta: new Map(), permissions: new Map(), edits: new Map(), changes: new Map(), rejected: [], live: false, busy: false, turns: 0, updatedAt: new Date().toISOString() };
+  const s = { sid, cwd, title, history: [], meta: new Map(), permissions: new Map(), edits: new Map(), changes: loadChanges(sid), rejected: [], live: false, busy: false, turns: 0, updatedAt: new Date().toISOString() };
   sessions.set(sid, s);
   return s;
 }

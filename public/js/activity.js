@@ -1,9 +1,14 @@
 // 이번 요청의 스킬·MCP, MCP 목록
 let calls = new Map(); // 이번 요청의 MCP 호출: toolCallId -> { server, tool, status }
 
+const openUses = new Set(); // 펼쳐 둔 카드는 다시 그려도 펼쳐 둔다
+// 처음에는 제목만 보이고, 누르면 세부 내역이 펼쳐진다
 function useCard(kind, title, state, label) {
-  const card = el('div', 'use ' + state);
-  const head = el('div', 'uhead');
+  const card = el('details', 'use ' + state);
+  const head = el('summary', 'uhead');
+  const key = kind + ':' + title;
+  card.open = openUses.has(key);
+  card.ontoggle = () => (card.open ? openUses.add(key) : openUses.delete(key));
   const badge = el('span', 'tkind tk-' + kind);
   badge.append(icon(kind));
   head.append(badge, el('b', '', title), el('span', 'ustate', label));
@@ -35,6 +40,7 @@ function renderUse() {
     const running = list.some((c) => c.status === 'running');
     const failed = !running && list.at(-1).status === 'failed';
     const card = useCard('plug', server, running ? 'active' : failed ? 'failed' : '', running ? '● 실행 중' : failed ? '✕ 실패' : '● 사용함');
+    card.firstChild.lastChild.before(el('em', 'ucount', `${list.length}회`));
     for (const c of list) card.append(el('small', 'tool ' + c.status, c.tool));
     box.append(card);
   }
