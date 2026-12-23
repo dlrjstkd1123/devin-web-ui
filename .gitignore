@@ -7,3 +7,6 @@ workspaces.json
 team.json
 # 화면 확인 도구가 남기는 기록
 .playwright-mcp/
+# 발표·소개 애니메이션 (회사명이 들어 있어 공개 저장소에 올리지 않는다)
+presentation/
+app.ico
