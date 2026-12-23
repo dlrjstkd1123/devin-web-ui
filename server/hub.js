@@ -1,14 +1,16 @@
 // Devin 프로세스(devin acp)와 주고받기
 const { spawn, execFile } = require('child_process');
-const { DEVIN } = require('./config');
+const { DEVIN, DEVIN_HELP } = require('./config');
 const { state, sessions } = require('./state');
 const { emit, broadcastSessions, sendState } = require('./events');
-const { trackMcp } = require('./mcp');
+const { trackMcp, trackMcpCall } = require('./mcp');
+const { installHook, hookEnv } = require('./review-limit');
 const { onUpdate } = require('./updates');
 
 function startHub() {
-  const proc = spawn(DEVIN, ['acp'], { stdio: ['pipe', 'pipe', 'ignore'] });
-  const h = { proc, nextId: 1, waiting: new Map(), mcp: new Map(), globals: new Map(), helpers: new Map() };
+  installHook();
+  const proc = spawn(DEVIN, ['acp'], { stdio: ['pipe', 'pipe', 'ignore'], env: { ...process.env, ...hookEnv() } });
+  const h = { proc, nextId: 1, waiting: new Map(), mcp: new Map(), lost: new Set(), globals: new Map(), helpers: new Map() };
   h.write = (msg) => proc.stdin.write(JSON.stringify({ jsonrpc: '2.0', ...msg }) + '\n');
   h.request = (method, params) =>
     new Promise((resolve, reject) => {
@@ -45,7 +47,7 @@ function startHub() {
     }
     broadcastSessions();
   };
-  proc.on('error', (e) => fail(`devin 실행 실패: ${e.message}`));
+  proc.on('error', (e) => fail(e.code === 'ENOENT' ? DEVIN_HELP : `devin 실행 실패: ${e.message}`));
   proc.on('exit', (code) => fail(`devin 프로세스가 종료됐습니다 (코드 ${code})`));
   proc.stdin.on('error', () => {});
   h.ready = h.request('initialize', { protocolVersion: 1, clientCapabilities: {} });
@@ -83,7 +85,10 @@ function handle(h, msg) {
     return;
   }
   const s = sessions.get(msg.params?.sessionId);
-  if (msg.method === 'session/update') return s && onUpdate(s, msg.params.update);
+  if (msg.method === 'session/update') {
+    if (s && !s.loading) trackMcpCall(h, msg.params.update); // 지난 대화를 불러올 때 나오는 옛 실패는 세지 않는다
+    return s && onUpdate(s, msg.params.update);
+  }
   if (msg.id === undefined) return; // 그 밖의 알림은 화면에 필요 없음
   if (msg.method === 'session/request_permission' && s) {
     s.permissions.set(String(msg.id), msg.id);

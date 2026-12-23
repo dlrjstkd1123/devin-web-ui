@@ -3,7 +3,7 @@
 let slashItems = [], slashAt = 0;
 function closeSlash() { slashItems = []; $('slash').hidden = true; }
 function chooseSkill(key) {
-  $('input').value = `/${skills.get(key).commands[0]} `;
+  $('input').value = `/${commandOf(key)} `;
   closeSlash();
   $('input').focus();
 }
@@ -17,7 +17,7 @@ function renderSlash() {
   const word = typed[1].toLowerCase();
   const rank = (key) => (skillName(key).toLowerCase().startsWith(word) ? 0 : 1);
   slashItems = [...skills.keys()]
-    .filter((key) => skills.get(key).commands[0].toLowerCase().includes(word))
+    .filter((key) => commandOf(key).toLowerCase().includes(word))
     .sort((a, b) => rank(a) - rank(b) || isTeam(b) - isTeam(a) || skillName(a).localeCompare(skillName(b)));
   slashAt = 0;
   const rows = slashItems.map((key) => {

@@ -46,10 +46,10 @@ function renderSkills() {
     list.append(head, body);
     if (!group.length) body.append(el('small', 'none', word ? '검색 결과 없음' : '없음'));
     for (const [key, info] of group) {
-      const sub = [used.has(key) ? '✔ 로드됨' : '스킬', !wanted && team.has(key) ? '공통에도 있음' : ''].filter(Boolean).join(' · ');
+      const sub = [used.has(key) ? '● 로드됨' : '스킬', !wanted && team.has(key) ? '공통에도 있음' : ''].filter(Boolean).join(' · ');
       const row = listRow('skill' + (used.has(key) ? ' used' : ''), skillName(key), sub);
       row.title = info.description + '\n\n클릭하면 입력창에 /명령을 넣습니다.';
-      row.onclick = () => pickSkill(info.commands[0]);
+      row.onclick = () => pickSkill(commandOf(key));
       body.append(row);
     }
   }
@@ -79,3 +79,23 @@ function detectSkill(tool) {
     if (match) markLoaded(plugin ? `${plugin[1]}:${match[1]}` : match[1], p);
   }
 }
+
+// 팀 플러그인(공통 스킬)을 지금 받아 온다. 안 되면 이유(로그인·계정·git)를 알림으로 알려 준다
+$('getteam').onclick = async () => {
+  const button = $('getteam');
+  button.disabled = true;
+  button.textContent = '받아오는 중…';
+  const result = await post('pluginsUpdate', {}).catch(() => null);
+  button.disabled = false;
+  button.textContent = '공통 스킬 받아오기';
+  if (!result) return;
+  const kind = result.diagnosis?.kind;
+  $('devinlogin').hidden = kind !== 'login'; // 로그인이 필요할 때만 로그인 버튼을 보여 준다
+  const installed = result.plugins ? '\n\n이 PC 에 설치된 플러그인:\n' + result.plugins : '';
+  if (kind && kind !== 'ok') return toast(result.diagnosis.message + installed, 'error');
+  toast(result.ok ? '플러그인을 업데이트했습니다. 새 대화를 열면 최신 공통 스킬이 나옵니다.' + installed : '플러그인 업데이트에 실패했습니다.\n' + (result.text || '이유를 알 수 없습니다.') + installed, result.ok ? 'success' : 'error');
+};
+$('devinlogin').onclick = async () => {
+  const result = await post('devinLogin', {}).catch(() => null);
+  if (result?.started) toast('브라우저가 열립니다. 팀 계정으로 로그인한 뒤, 이 화면에서 "공통 스킬 받아오기"를 다시 눌러 주세요.', 'success');
+};

@@ -24,6 +24,7 @@ Object.assign(ICONS, {
   chat: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/>',
   folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/>',
   file: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/>',
+  image: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/>',
   lock: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
   terminal: '<path d="m4 17 6-5-6-5M12 19h8"/>',
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/>',
@@ -45,7 +46,7 @@ function icon(kind) {
 function fileIcon(name) {
   const ext = name.split('.').at(-1).toLowerCase();
   const kind = /^(js|jsx|ts|tsx|vue|java|py|c|h|cpp|cs|go|rs|php|rb|kt|sh|ps1|cmd|bat|html|css|scss|json|jsonc|xml|yml|yaml|toml|properties|gradle)$/.test(ext) ? 'code'
-    : /^(sql|db)$/.test(ext) ? 'db' : /^(xls|xlsx|csv)$/.test(ext) ? 'sheet' : /^(md|txt|doc|docx|hwp|hwpx|pdf)$/.test(ext) ? 'doc' : 'file';
+    : /^(sql|db)$/.test(ext) ? 'db' : /^(xls|xlsx|csv)$/.test(ext) ? 'sheet' : /^(md|txt|doc|docx|hwp|hwpx|pdf)$/.test(ext) ? 'doc' : /^(png|jpe?g|gif|webp|bmp|ico|svg)$/.test(ext) ? 'image' : 'file';
   return icon(kind);
 }
 
@@ -108,7 +109,7 @@ function renderHome() {
     const info = skills.get(key), name = skillName(key);
     const card = el('div', 'album');
     card.append(cover(name), el('b', '', name), el('small', '', info.description));
-    card.onclick = () => pickSkill(info.commands[0]);
+    card.onclick = () => pickSkill(commandOf(key));
     $('shelf').append(card);
   }
   if (!skills.size) $('shelf').append(el('span', '', PANE || window.owner.size ? '위의 탭을 고르거나, 다른 쪽 탭을 여기로 끌어다 놓으세요' : '스킬을 불러오는 중…'));
