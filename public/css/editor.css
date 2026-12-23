@@ -17,16 +17,19 @@
 #viewerstate { color:var(--warn); font-size:12px; white-space:nowrap; }
 #viewerhead button { font-size:12px; padding:3px 12px; }
 #savefile:not(:disabled) { background:#16a34a; }
-.tk-c { color:#6a9955; }
- .tk-s { color:#ce9178; }
- .tk-k { color:#569cd6; }
- .tk-n { color:#b5cea8; }
-.tk-f { color:#dcdcaa; }
- .tk-t { color:#4ec9b0; }
- .tk-a { color:#9cdcfe; }
- .tk-m { color:#c586c0; }
 
 /* 괄호 짝 */
 ::highlight(brace) { background-color:#ffd54a59; color:#ffe28a; text-decoration:underline 2px #ffd54a; }
 ::highlight(brace-alone) { background-color:#ff7b7266; color:#fff; }
 #bracehint { color:var(--dim); font-size:12px; white-space:nowrap; }
+
+/* 찾기 (Ctrl+F) */
+#viewer { position:relative; }
+#codefind { position:absolute; top:44px; right:22px; z-index:5; display:flex; align-items:center; gap:6px; padding:6px 8px; background:var(--raise); border:1px solid var(--line); border-radius:8px; box-shadow:0 6px 20px rgba(0,0,0,.35); }
+#codefind[hidden] { display:none; }
+#codefind input { width:230px; padding:4px 8px; font-size:13px; }
+#codefind.none input { border-color:#ff7b72; }
+#codefind span { min-width:62px; text-align:center; color:var(--dim); font-size:12px; white-space:nowrap; }
+#codefind button { font-size:12px; padding:2px 9px; }
+::highlight(find) { background-color:#ffd54a59; }
+::highlight(find-cur) { background-color:#ff9800; color:#000; }

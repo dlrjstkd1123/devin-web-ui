@@ -1,7 +1,33 @@
 // 변경 승인/거부
 const fs = require('fs');
+const os = require('os');
+const path = require('path');
 const { clients } = require('./state');
 const { send } = require('./events');
+
+// 아직 승인·거부하지 않은 변경은 서버를 다시 켜도 남도록 이 PC 에 저장해 둔다
+const STORE = path.join(process.env.LOCALAPPDATA || os.homedir(), 'devin-ui', 'changes');
+const storeFile = (sid) => (/^[\w-]+$/.test(sid) ? path.join(STORE, sid + '.json') : null);
+
+function loadChanges(sid) {
+  try {
+    return new Map(JSON.parse(fs.readFileSync(storeFile(sid), 'utf8')));
+  } catch {
+    return new Map();
+  }
+}
+
+function saveChanges(s) {
+  const file = storeFile(s.sid);
+  if (!file) return;
+  try {
+    if (!s.changes.size) return fs.rmSync(file, { force: true });
+    fs.mkdirSync(STORE, { recursive: true });
+    fs.writeFileSync(file, JSON.stringify([...s.changes]));
+  } catch (error) {
+    console.error('변경 목록을 저장하지 못했습니다:', error.message);
+  }
+}
 
 // 승인하기 전까지 파일마다 '수정 전 / 수정 후' 를 갖고 있다가, 거부하면 수정 전으로 되돌린다.
 function trackChange(s, update) {
@@ -23,11 +49,14 @@ function trackChange(s, update) {
 const changesOf = (s) => ({
   type: 'changes',
   list: [...s.changes].map(([file, c]) => {
-    const tooBig = (c.before?.length || 0) + c.after.length > 200000;
+    const tooBig = (c.before?.length || 0) + c.after.length > 3000000;
     return { file, isNew: c.before === null, tooBig, ...(tooBig ? {} : { before: c.before, after: c.after }) };
   }),
 });
-const sendChanges = (s) => { for (const res of clients) if (res.sid === s.sid) send(res, changesOf(s)); };
+const sendChanges = (s) => {
+  saveChanges(s);
+  for (const res of clients) if (res.sid === s.sid) send(res, changesOf(s));
+};
 
 function revert(file, { before, after }) {
   if (!fs.existsSync(file)) throw new Error('파일이 이미 없습니다');
@@ -41,4 +70,4 @@ function revert(file, { before, after }) {
   fs.writeFileSync(file, text.includes('\r\n') ? unix(before).replace(/\n/g, '\r\n') : before);
 }
 
-module.exports = { trackChange, changesOf, sendChanges, revert };
+module.exports = { loadChanges, trackChange, changesOf, sendChanges, revert };

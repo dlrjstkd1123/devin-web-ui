@@ -1,0 +1,128 @@
+/* 코드 모양: IntelliJ 어두운 테마와 밝은 테마 */
+@font-face { font-family:'IDE Mono'; src:local('JetBrains Mono'), url('/vendor/mono.ttf'); }
+@font-face { font-family:'IDE Mono'; font-style:italic; src:local('JetBrains Mono Italic'), url('/vendor/mono-italic.ttf'); }
+:root { --code-bg:#1e1f22; --code-fg:#bcbec4; --code-no:#4b5059; --code-guide:#34363b; --code-font:'IDE Mono','D2Coding',Consolas,monospace; }
+html[data-theme=light] { --code-bg:#fff; --code-fg:#080808; --code-no:#aeb3c2; --code-guide:#e4e5ea; }
+
+.diff pre, .msg pre, #code pre, #editor { font:13px/22px var(--code-font); font-variant-ligatures:none; tab-size:4; }
+.diff pre, .msg pre { background:var(--code-bg); color:var(--code-fg); }
+.diff pre { line-height:22px; }
+#code { background:var(--code-bg); }
+#numbers { background:var(--code-bg); color:var(--code-no); }
+#source { color:var(--code-fg); }
+.diff pre i { color:var(--code-no); }
+
+/* 들여쓰기 세로줄. 안쪽 여백을 늘려 줄 사이가 끊기지 않게 한다 */
+.ig { padding:3px 0; background:repeating-linear-gradient(90deg, var(--code-guide) 0 1px, transparent 1px var(--unit)); }
+
+.tk-c { color:#5f826b; }
+.tk-d { color:#5f826b; font-style:italic; }
+.tk-s { color:#6aab73; }
+.tk-k { color:#cf8e6d; }
+.tk-n { color:#2aacb8; }
+.tk-f { color:#56a8f5; }
+.tk-p { color:#c77dbb; }
+.tk-u, .tk-g { color:#c77dbb; font-style:italic; }
+.tk-i { font-style:italic; }
+.tk-m { color:#b3ae60; }
+.tk-t { color:#d5b778; }
+.tk-a { color:#bababa; }
+.tk-o { color:#5f826b; font-style:italic; }
+.tk-b { color:#cf8e6d; font-weight:700; }
+html[data-theme=light] .tk-c, html[data-theme=light] .tk-d { color:#5f826b; }
+html[data-theme=light] .tk-s { color:#067d17; }
+html[data-theme=light] .tk-k, html[data-theme=light] .tk-t { color:#0033b3; }
+html[data-theme=light] .tk-n { color:#1750eb; }
+html[data-theme=light] .tk-f { color:#00627a; }
+html[data-theme=light] .tk-p, html[data-theme=light] .tk-u, html[data-theme=light] .tk-g { color:#871094; }
+html[data-theme=light] .tk-m { color:#9e880d; }
+html[data-theme=light] .tk-a { color:#174ad4; }
+html[data-theme=light] .tk-o { color:#5f826b; }
+html[data-theme=light] .tk-b { color:#0033b3; }
+
+/* 추가·삭제 줄은 배경으로만 구분하고 글자색은 코드 색을 그대로 쓴다 */
+.diff pre .add, .diff pre .del { color:var(--code-fg); }
+
+/* git 상태 색과 줄 번호 옆 막대 (IntelliJ 배치: 수정 파랑, 추가 초록, 추가 안 한 새 파일 빨강) */
+#skills .node.g-M { color:#70aeff; }
+#skills .node.g-A { color:#73bd79; }
+#skills .node.g-U { color:#de6a66; }
+#skills .node.g-D { color:#868a91; text-decoration:line-through; }
+#gitpanel .gitrepo { font-weight:700; margin-top:6px; }
+#gitpanel .gitgroup { padding-left:18px; font-weight:600; }
+#gitpanel .gitrow { padding-left:34px; }
+#gitpanel .node small { margin-left:6px; color:var(--dim); font-weight:400; font-size:11px; }
+html[data-theme=light] #skills .node.g-M { color:#0550ae; }
+html[data-theme=light] #skills .node.g-A { color:#0a7700; }
+html[data-theme=light] #skills .node.g-U { color:#993300; }
+.gmark { position:absolute; right:3px; width:4px; cursor:pointer; }
+.gmark.mod { background:#375fad; }
+.gmark.add { background:#549159; }
+.gmark.del { height:0; right:1px; width:0; margin-top:-4px; border:4px solid transparent; border-left:6px solid #868a91; }
+#code[hidden], #gitdiff[hidden] { display:none; }
+#gitdiff { flex:1; min-height:0; overflow:auto; background:var(--code-bg); }
+
+/* 좌우 비교. 바뀐 곳은 배경색만 바꾸고 글자색은 그대로 둔다 */
+:root { --d-add:#294436; --d-mod:#303c57; --d-del:#4b2b30; }
+html[data-theme=light] { --d-add:#d5f0d5; --d-mod:#dbe6fb; --d-del:#f7d9d9; }
+.sidewrap { font:13px/22px var(--code-font); font-variant-ligatures:none; tab-size:4; color:var(--code-fg); }
+.sidebar { position:sticky; top:0; z-index:3; display:grid; grid-template-columns:1fr 1fr; align-items:center; padding:4px 10px; border-bottom:1px solid var(--code-guide); background:var(--code-bg); font:12px/22px sans-serif; color:var(--dim); }
+.sidebar span { display:flex; align-items:center; gap:8px; }
+.sidebar span:last-child { padding-left:60px; }
+.sidebar button { padding:0 9px; font-size:13px; }
+.sidebody { position:sticky; display:grid; grid-template-columns:minmax(0,1fr) 4em 40px 4em minmax(0,1fr); overflow:hidden; }
+.sidebody .side { overflow-x:auto; overflow-y:hidden; }
+.sidebody .side > div { position:relative; width:max-content; min-width:100%; }
+.sidebody .sidenos { overflow:hidden; text-align:right; color:var(--code-no); user-select:none; }
+.sidebody .sidenos > div { position:relative; }
+.sidebody .dl { height:22px; white-space:pre; padding:0 8px; }
+.sidebody .at { position:absolute; left:0; right:0; height:2px; }
+.sidelinks { width:40px; height:100%; }
+.sidebody .dl.k-add, .sidebody .at.k-add { background:var(--d-add); }
+.sidebody .dl.k-mod, .sidebody .at.k-mod { background:var(--d-mod); }
+.sidebody .dl.k-del, .sidebody .at.k-del { background:var(--d-del); }
+.sidelinks .k-add { fill:var(--d-add); }
+.sidelinks .k-mod { fill:var(--d-mod); }
+.sidelinks .k-del { fill:var(--d-del); }
+
+/* 사이드바 탭이 셋 */
+#skills #sidetabs::before { width:calc((100% - 10px) / 3); }
+#skills #sidetabs:has(#tabgit.on)::before { translate:calc(100% + 2px); }
+#skills #sidetabs:has(#tabtools.on)::before { translate:calc(200% + 4px); }
+#gitcount { color:#70aeff; font-weight:700; }
+
+/* 여러 곳 동시 편집 */
+#multiinput { position:absolute; z-index:3; width:1px; height:22px; min-height:0; padding:0; border:0; opacity:0; overflow:hidden; resize:none; white-space:pre; pointer-events:none; }
+.mc { display:inline-block; width:0; height:18px; margin:0; vertical-align:text-bottom; box-shadow:0 0 0 1px var(--code-fg); animation:mcblink 1.06s step-end infinite; }
+@keyframes mcblink { 50% { opacity:0; } }
+::highlight(multi) { background-color:#2f65ca; color:#fff; }
+
+/* 큰 파일: 줄 높이를 고정하고 안 보이는 줄은 배치하지 않는다 */
+#source .cl { display:block; height:22px; content-visibility:auto; contain-intrinsic-size:0 22px; }
+
+/* 그림 파일 */
+#imageview { flex:1; min-height:0; overflow:auto; padding:16px; background:var(--code-bg); text-align:center; }
+#imageview[hidden] { display:none; }
+#imageview img { max-width:100%; height:auto; cursor:zoom-in; background:#fff; }
+#imageview img.full { max-width:none; cursor:zoom-out; }
+
+/* 비교 화면의 덩어리별 되돌리기 버튼: 줄 번호 왼쪽의 얇은 » */
+.sidebody > * { grid-row:1; }
+.sidebody > :nth-child(1) { grid-column:1; }
+.sidebody > :nth-child(2), .sidebody > .sidebtns { grid-column:2; }
+.sidebody > :nth-child(3) { grid-column:3; }
+.sidebody > :nth-child(5) { grid-column:4; }
+.sidebody > :nth-child(6) { grid-column:5; }
+.sidebody > .sidebtns { position:relative; overflow:hidden; pointer-events:none; z-index:2; }
+.sidebtns button { position:absolute; left:4px; width:18px; height:16px; min-height:0; padding:0; display:flex; align-items:center; justify-content:center; background:none; border:0; border-radius:3px; color:#d8dce3; cursor:pointer; pointer-events:auto; }
+.sidebtns button svg { width:14px; height:12px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+.sidebtns button:hover { background:rgba(255,255,255,.14); color:#fff; }
+html[data-theme=light] .sidebtns button { color:#4a5160; }
+html[data-theme=light] .sidebtns button:hover { background:rgba(0,0,0,.1); color:#000; }
+
+/* 줄 번호 영역: 코드와 구분되는 따로 된 띠 (왼쪽 번호 · 연결 띠 · 오른쪽 번호), 양 끝에 구분선 */
+.sidebody .sidenos, .sidebody .sidelinks { background:color-mix(in srgb, var(--code-bg), #000 16%); }
+.sidebody > :nth-child(2) { border-left:1px solid var(--code-guide); }
+.sidebody > :nth-child(5) { border-right:1px solid var(--code-guide); }
+/* 번호는 가운데 띠 쪽으로 붙여서 좌우 여백을 맞춘다 (왼쪽은 오른쪽 정렬, 오른쪽은 왼쪽 정렬) */
+.sidebody > :nth-child(5) { text-align:left; }

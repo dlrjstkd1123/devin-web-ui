@@ -1,0 +1,141 @@
+/* 인텔리제이식 찾기: Search Everywhere (Shift Shift), Find in Files (Ctrl+Shift+F), Find Window */
+#finder, #fif, #findwin { --ij-bg:#2b2d30; --ij-bar:#393b40; --ij-line:#43454a; --ij-text:#dfe1e5; --ij-dim:#868a91; --ij-sel:#2e436e; --ij-blue:#548af7; color:var(--ij-text); background:var(--ij-bg); border:1px solid #4e5157; border-radius:10px; padding:0; overflow:hidden; box-shadow:0 18px 50px #000c; font:13px/1.4 "Inter","Segoe UI",system-ui,sans-serif; }
+#finder::backdrop, #fif::backdrop { background:#0006; }
+#finder { width:min(692px,94vw); height:min(699px,86vh); }
+#fif { width:min(835px,94vw); height:min(1000px,92vh); }
+#finder[open], #fif[open] { display:flex; flex-direction:column; }
+#finder button, #fif button, #findwin button { color:inherit; background:transparent; border:0; font:inherit; }
+#finder input, #fif input:not([type=checkbox]), #fif select { color:inherit; font:inherit; background:transparent; border:0; }
+#finder input:focus, #fif input:focus, #fif select:focus { background:transparent; border:0; outline:none; }
+.seico { display:inline-flex; flex:none; width:16px; height:16px; }
+.seico svg, .seicon svg, .fifopt svg, #sesearch svg, #fifsearch svg { width:16px; height:16px; }
+/* 체크 상자 */
+#finder input[type=checkbox], #fif input[type=checkbox] { appearance:none; flex:none; box-sizing:border-box; width:14px; min-width:14px; height:14px; padding:0; margin:0 6px 0 0; border:1px solid #6f737a; border-radius:3px; background:transparent; }
+#finder input[type=checkbox]:checked, #fif input[type=checkbox]:checked { background:#3574f0 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='m3.2 7.3 2.4 2.4 5-5.4' fill='none' stroke='white' stroke-width='1.6'/%3E%3C/svg%3E") center/100% no-repeat; border-color:#3574f0; }
+#finder label i, #fif label i { display:none; }
+/* ---- Search Everywhere ---- */
+#sehead { display:flex; align-items:stretch; height:42px; padding:0 12px 0 14px; }
+#setabs { display:flex; align-items:stretch; }
+#setabs button { position:relative; padding:0 12px; border-radius:0; scale:1 !important; color:var(--ij-dim); cursor:pointer; }
+#setabs button:hover { color:var(--ij-text); background:transparent !important; }
+#setabs button.on { color:#fff; }
+#setabs button.on::after { content:""; position:absolute; left:8px; right:8px; bottom:0; height:3px; background:#3574f0; border-radius:2px 2px 0 0; }
+#senon { display:flex; align-items:center; margin-left:auto; color:var(--ij-text); white-space:nowrap; cursor:pointer; }
+.seicon { display:inline-flex; align-items:center; justify-content:center; box-sizing:border-box; width:28px; padding:0 !important; align-self:center; height:28px; margin-left:4px; color:#a0a4ab; border-radius:6px; cursor:pointer; }
+.seicon:hover, .seicon.active { color:#fff; background:var(--ij-line) !important; }
+#sebar { display:flex; align-items:center; gap:8px; margin:0 8px; padding:8px 8px 10px; border-bottom:1px solid var(--ij-line); }
+#sesearch { display:inline-flex; align-items:center; gap:2px; color:#a0a4ab; }
+#sesearch .caret, #fifsearch .caret { width:7px !important; height:7px !important; }
+#findinput { flex:1; min-width:0; padding:4px 0; font-size:14px; }
+#sehint { color:#6f737a; white-space:nowrap; }
+#findlist { flex:1; min-height:0; overflow-y:auto; padding:6px 8px; }
+.serow { display:flex; align-items:center; gap:7px; height:24px; padding:0 8px 0 6px; border-radius:6px; white-space:nowrap; cursor:pointer; }
+.serow.on { background:var(--ij-sel); }
+.sename { flex:none; max-width:55%; overflow:hidden; text-overflow:ellipsis; }
+.sedim { flex:0 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; color:var(--ij-dim); font-size:13px; }
+.seroot { flex:none; margin-left:auto; padding-left:12px; color:var(--ij-dim); }
+.semod { display:inline-flex; flex:none; width:16px; height:16px; }
+.semod svg { width:16px; height:16px; }
+.serow mark, .frow mark, .fifrow mark { color:#1e1f22 !important; background:#ba9752; border-radius:2px; font-style:normal; }
+.setext { flex:1 1 auto !important; max-width:none !important; min-width:0; white-space:nowrap; }
+.sefile { flex:none; margin-left:auto; padding-left:10px; color:var(--ij-dim); }
+.serow.on .sefile, .fifrow.on .sefile { color:var(--ij-text); }
+.semore { margin:4px 8px 0; color:var(--ij-dim); cursor:pointer; }
+.semore:hover { color:var(--ij-text); }
+.senote { margin:16px 10px; color:var(--ij-dim); }
+.sebelow { margin:6px 10px; color:var(--ij-dim); }
+#sefoot { display:flex; align-items:center; gap:10px; padding:9px 16px; border-top:1px solid var(--ij-line); color:var(--ij-dim); font-size:12px; }
+#sewhere { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+#sesplit { padding:0 !important; color:var(--ij-blue) !important; cursor:pointer; white-space:nowrap; background:transparent !important; }
+#sesplit[hidden] { display:none; }
+/* 깔때기·마스크 메뉴 */
+.sepop { position:fixed; z-index:50; min-width:170px; padding:4px; background:#2b2d30; border:1px solid #4e5157; border-radius:8px; box-shadow:0 8px 24px #000a; }
+.sepop button { display:block; width:100%; padding:5px 10px; text-align:left; border-radius:5px; cursor:pointer; }
+.sepop button:hover { background:var(--ij-sel); }
+.sepop button.on { color:var(--ij-blue); }
+/* ---- Find in Files ---- */
+#fifhead { display:flex; align-items:center; gap:8px; padding:10px 14px; background:var(--ij-bar); }
+#fifhead b { font-size:13px; }
+#fifcount { margin-right:auto; color:var(--ij-dim); font-size:12px; }
+#fifmaskon { display:flex; align-items:center; margin:0; cursor:pointer; }
+#fifmaskbox { display:flex; align-items:center; width:86px; height:24px; border:1px solid #4e5157; border-radius:5px; background:#2b2d30; }
+#fifmask { width:100%; min-width:0; padding:0 6px; font-size:12px; }
+#fifmaskmenu { display:flex; align-items:center; height:100%; padding:0 5px !important; border-radius:0 4px 4px 0; color:#a0a4ab; border-left:1px solid #4e5157 !important; cursor:pointer; }
+#fifmaskmenu svg { width:8px; height:8px; }
+#fifbar { display:flex; align-items:center; gap:8px; padding:10px 14px; border-bottom:1px solid var(--ij-line); }
+#fifsearch { display:inline-flex; align-items:center; gap:2px; color:#a0a4ab; }
+#fifinput { flex:1; min-width:0; padding:4px 0; font-size:14px; }
+#fifinput::placeholder { color:#6f737a; }
+.fifopt { display:inline-flex; align-items:center; justify-content:center; box-sizing:border-box; min-width:30px; height:26px; padding:0 4px !important; color:#c9ccd1; border-radius:5px; cursor:pointer; font-size:14px !important; }
+.fifopt:hover { background:var(--ij-line) !important; }
+.fifopt.on { color:#fff; background:#2e436e !important; outline:1px solid #3574f0; }
+#fifscope { display:flex; align-items:center; gap:4px; padding:10px 14px 4px; }
+#fifscope > button { padding:3px 7px; border-radius:6px; cursor:pointer; }
+#fifscope > button:hover { background:var(--ij-line) !important; }
+#fifscope > button.on { background:var(--ij-line) !important; }
+#fifscope select, #fifscope input { margin-left:8px; height:24px; padding:0 8px; background:#2b2d30; border:1px solid #4e5157 !important; border-radius:5px; font-size:12px; }
+#fifscope select option { background:#2b2d30; }
+#fifscope input { flex:1; }
+#fifscope [hidden] { display:none; }
+#fifbody { position:relative; flex:1; min-height:0; overflow:hidden; display:flex; flex-direction:column; }
+#fif.hasres #fifbody { flex:0 0 38%; border-bottom:1px solid var(--ij-line); }
+#fifempty { margin:auto; color:#6f737a; }
+#fifempty[hidden], #fiflist[hidden] { display:none; }
+#fiflist { flex:1; overflow-y:auto; padding:2px 0; }
+.fifrow { display:flex; align-items:center; gap:12px; height:24px; padding:0 14px 0 12px; white-space:nowrap; cursor:default; }
+.fifrow.on { background:var(--ij-sel); }
+.fifrow .ftext { flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:clip; font:13px "Inter","Segoe UI",system-ui,sans-serif; }
+.fifdots { padding:0 10px !important; height:26px; margin-left:6px; border:1px solid #4e5157 !important; border-radius:6px; background:#2b2d30 !important; cursor:pointer; }
+.fifdots[hidden] { display:none; }
+#fifscopepick { width:294px; height:26px; margin-left:20px !important; padding:0 10px; appearance:none; -webkit-appearance:none; background:#2b2d30 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath d='M1 2.5 4 5.5 7 2.5' fill='none' stroke='%23a0a4ab' stroke-width='1.1'/%3E%3C/svg%3E") right 10px center/8px no-repeat; font-size:13px !important; }
+#fifpreview { display:flex; flex-direction:column; flex:1; min-height:0; background:#1e1f22; }
+#fifpreview[hidden] { display:none; }
+#fifpvhead { display:flex; align-items:baseline; gap:8px; padding:7px 14px; background:var(--ij-bg); border-bottom:1px solid var(--ij-line); }
+#fifpvhead b { font-weight:500; }
+#fifpvhead small { color:var(--ij-dim); }
+#fifcode { flex:1; min-height:0; overflow:auto; padding:4px 0; font:13px/22px "JetBrains Mono",Consolas,"D2Coding",monospace; color:#bcbec4; tab-size:4; }
+#fifcode .pl { display:flex; min-width:max-content; white-space:pre; }
+#fifcode .pl i { flex:none; width:48px; padding-right:16px; text-align:right; font-style:normal; color:#4b5059; }
+#fifcode .pl.cur { background:#26282e; }
+#fifcode mark { background:#2d543f; border-radius:2px; }
+#fiffoot { display:flex; align-items:center; gap:12px; padding:10px 14px; background:var(--ij-bar); }
+#fifnewtab { display:flex; align-items:center; margin:0; cursor:pointer; }
+.fifkey { color:#6f737a; }
+#fifopen { padding:5px 14px; border-radius:6px; background:transparent !important; border:1px solid #5a5d63 !important; cursor:pointer; }
+#fifopen:hover:not(:disabled) { background:#43454a !important; }
+#fifopen:disabled { color:#6f737a; border-color:#43454a !important; cursor:default; opacity:1; }
+/* 찾은 줄 */
+.fhead { display:flex; align-items:center; gap:7px; height:25px; margin-top:4px; padding:0 8px 0 6px; border-radius:6px; }
+.fhead b { font-weight:500; }
+.fhead .fcount { padding:0 7px; font-size:11px; color:var(--ij-dim); background:var(--ij-line); border-radius:8px; }
+.fhead .seroot { margin-left:auto; }
+.frow { display:flex; gap:10px; align-items:center; height:23px; padding:0 8px 0 36px; border-radius:6px; white-space:nowrap; cursor:pointer; }
+.frow:hover { background:var(--ij-sel); }
+.frow i { flex:none; width:36px; font:12px Consolas,monospace; font-style:normal; text-align:right; color:#6f737a; }
+.frow .ftext { overflow:hidden; text-overflow:ellipsis; font:13px Consolas,"D2Coding",monospace; }
+/* ---- Find Window (아래에 띄워 두는 결과) ---- */
+#findwin { position:fixed; inset:auto 0 0 0; width:100%; max-width:none; height:36vh; margin:0; border-radius:10px 10px 0 0; z-index:30; }
+#findwin[open] { display:flex; flex-direction:column; }
+#fwhead { display:flex; align-items:center; background:var(--ij-bar); }
+#fwtabs { display:flex; flex:1; overflow-x:auto; }
+#fwtabs button { padding:7px 14px; color:var(--ij-dim); white-space:nowrap; cursor:pointer; }
+#fwtabs button.on { color:#fff; box-shadow:inset 0 -2px #3574f0; }
+#fwtabs .x { margin-left:8px; opacity:.6; }
+#fwclose { padding:6px 12px; cursor:pointer; opacity:.7; }
+#fwlist { flex:1; overflow-y:auto; padding:6px 8px; }
+/* ---- 입력창 위에 붙은 파일 ---- */
+#attached { display:flex; flex-wrap:wrap; gap:6px; margin:0 32px 6px; zoom:var(--zoom, 1); }
+#attached[hidden] { display:none; }
+.achip { display:inline-flex; align-items:center; background:var(--softer); border-radius:14px; overflow:hidden; font-size:13px; }
+.alink { display:inline-flex; align-items:center; gap:6px; padding:4px 6px 4px 10px; background:transparent; color:#7aa7ff; text-decoration:underline; text-underline-offset:3px; }
+.aoff { padding:4px 9px 4px 4px; background:transparent; opacity:.6; }
+.aoff:hover { opacity:1; }
+.alink.inmsg { margin-top:4px; padding:2px 8px; border-radius:8px; background:var(--soft); font-size:13px; word-break:break-all; text-align:left; }
+#form.filedrop { border-color:#5b8cf0; box-shadow:0 0 0 2px #5b8cf055; }
+
+/* 첨부 파일 이름은 누르는 단추가 아니다 */
+span.alink { cursor:default; }
+
+/* 파일을 끌어오면 화면 전체가 받는다는 표시 */
+body.filedrag::after { content:'여기에 놓으면 첨부됩니다'; position:fixed; inset:6px; z-index:60; display:flex; align-items:flex-end; justify-content:center; padding-bottom:96px; pointer-events:none; border:2px dashed #5b8cf0; border-radius:14px; background:#5b8cf014; color:#9db8ff; font-size:14px; font-weight:600; }
+body.filedrag #form { border-color:#5b8cf0; box-shadow:0 0 0 2px #5b8cf055; }

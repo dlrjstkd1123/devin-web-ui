@@ -13,8 +13,8 @@ async function toggleFolder(dir) {
   const inside = () => [...$('tree').children].filter((n) => n.dataset.path?.startsWith(dir) && /^[\\/]/.test(n.dataset.path.slice(dir.length)));
   if (expanded.has(dir)) {
     for (const node of inside()) node.classList.add('rollup');
-    cascade(inside(), false);
-    await new Promise((done) => setTimeout(done, 180)); // 말려 올라간 뒤에 지운다
+    cascade(inside(), false, true);
+    await new Promise((done) => setTimeout(done, 100)); // 말려 올라간 뒤에 지운다
     expanded.delete(dir);
     return renderTree();
   }
@@ -22,23 +22,25 @@ async function toggleFolder(dir) {
   listings.set(dir, await readPath('tree', dir));
   renderTree();
   for (const node of inside()) node.classList.add('unroll');
-  cascade(inside());
+  cascade(inside(), true, true);
 }
 
 function renderTree() {
+  renderGit();
   if ($('tree').hidden) return;
   const changed = new Set(changes.map((c) => c.file.toLowerCase()));
   const unsaved = (path) => (drafts.has(path) ? ' ✎' : '');
   const rows = [];
   const add = (entry, depth, root) => {
     const open = expanded.has(entry.path);
-    const node = el('button', 'node' + (root ? ' root' : '') + (entry.path === openPath ? ' open' : '') + (changed.has(entry.path.toLowerCase()) ? ' changed' : ''));
+    const node = el('button', 'node' + (root ? ' root' : '') + (entry.path === openPath ? ' open' : '') + (changed.has(entry.path.toLowerCase()) ? ' changed' : '') + gitClass(entry));
     node.dataset.path = entry.path;
     node.type = 'button';
+    node.draggable = true;
     node.title = entry.path;
     node.style.paddingLeft = 6 + depth * 12 + 'px';
     node.append(el('i', '', entry.dir ? (open ? '▾' : '▸') : ''), entry.dir ? icon('folder') : fileIcon(entry.name), entry.name + (changed.has(entry.path.toLowerCase()) ? ' ●' : '') + unsaved(entry.path));
-    node.onclick = () => (entry.dir ? toggleFolder(entry.path) : openFile(entry.path));
+    node.onclick = () => (entry.dir ? toggleFolder(entry.path) : pickFile(entry.path));
     rows.push(node);
     if (!entry.dir || !open) return;
     const listing = listings.get(entry.path);
@@ -50,67 +52,45 @@ function renderTree() {
   $('tree').replaceChildren(...rows);
 }
 
-// 색상 강조: 주석·문자열·키워드 등을 정규식 한 벌로 나눈다
-const WORDS = {
-  code: 'abstract as assert async await boolean break byte case catch char class const continue def default delete do double else enum export extends false final finally float for from fun function go if implements import in instanceof int interface is let long new null of package private protected public return short static super switch synchronized this throw throws transient true try type typeof undefined val var void volatile when while with yield record',
-  sql: 'add all alter and as asc between by case cast coalesce column commit concat constraint count create cross database date decimal default delete desc distinct drop else end exists foreign from full function group having if ifnull in index inner insert integer into is join key left like limit max merge min not now null nvl on or order outer primary procedure references replace right rollback rownum select set substr sum table then to_char to_date trigger truncate union unique update values varchar varchar2 view when where with',
-  python: 'and as assert async await break class continue def del elif else except False finally for from global if import in is lambda None nonlocal not or pass raise return True try while with yield self',
-  shell: 'echo if then else elif fi for do done while case esac function return export local set true false null yes no on off',
-};
-const string = `"(?:\\\\.|[^"\\\\\\n])*"|'(?:\\\\.|[^'\\\\\\n])*'`;
-const number = '\\b(?:0x[0-9a-fA-F]+|\\d+(?:\\.\\d+)?[fLd]?)\\b';
-const words = (list) => `\\b(?:${list.split(' ').join('|')})\\b`;
-
-function rulesFor(name, text) {
-  const ext = name.toLowerCase().split('.').pop();
-  const slash = '//[^\\n]*|/\\*[\\s\\S]*?\\*/';
-  const xml = [['c', '<!--[\\s\\S]*?-->'], ['t', '</?[A-Za-z][\\w.:-]*|/?>'], ['a', '\\b[A-Za-z_:@][\\w.:-]*(?==["\'])']];
-  if (['xml', 'html', 'htm', 'jsp', 'svg'].includes(ext)) {
-    // MyBatis 매퍼와 JSP 는 안에 SQL·스크립트가 섞여 있다
-    const extra = /<mapper\b/.test(text) ? [['k', words(WORDS.sql)], ['m', '[#$]\\{[^}\\n]*\\}']] : ext === 'jsp' || ext.startsWith('htm') ? [['c', slash], ['k', words(WORDS.code)]] : [];
-    return { flags: /<mapper\b/.test(text) ? 'gi' : 'g', rules: [...xml, ['s', string], ...extra, ['n', number]] };
-  }
-  if (ext === 'sql') return { flags: 'gi', rules: [['c', '--[^\\n]*|/\\*[\\s\\S]*?\\*/'], ['s', string], ['k', words(WORDS.sql)], ['n', number]] };
-  if (ext === 'py') return { flags: 'g', rules: [['c', '#[^\\n]*'], ['s', '"""[\\s\\S]*?"""|' + string], ['m', '@\\w+'], ['k', words(WORDS.python)], ['n', number], ['f', '\\b[A-Za-z_]\\w*(?=\\()']] };
-  if (['yml', 'yaml', 'properties', 'sh', 'conf', 'ini', 'toml', 'env', 'gitignore'].includes(ext)) return { flags: 'gm', rules: [['c', '^\\s*#[^\\n]*|\\s#[^\\n]*'], ['s', string], ['a', '^\\s*[\\w.-]+(?=\\s*[:=])'], ['k', words(WORDS.shell)], ['n', number]] };
-  if (['cmd', 'bat', 'ps1'].includes(ext)) return { flags: 'gmi', rules: [['c', '^\\s*(?:rem\\b|::|#)[^\\n]*'], ['s', string], ['m', '%\\w+%|\\$\\w+'], ['k', words(WORDS.shell + ' goto call exit')], ['n', number]] };
-  if (ext === 'md') return { flags: 'gm', rules: [['k', '^#{1,6} [^\\n]*'], ['s', '```[\\s\\S]*?```|`[^`\\n]+`'], ['t', '\\*\\*[^*\\n]+\\*\\*']] };
-  if (ext === 'json') return { flags: 'g', rules: [['a', '"(?:\\\\.|[^"\\\\\\n])*"(?=\\s*:)'], ['s', string], ['k', words('true false null')], ['n', number]] };
-  if (['js', 'mjs', 'cjs', 'ts', 'jsx', 'tsx', 'java', 'kt', 'c', 'h', 'cpp', 'cs', 'go', 'gradle', 'css', 'scss', 'less', 'vue'].includes(ext)) {
-    const style = ['css', 'scss', 'less'].includes(ext);
-    const code = [['c', style ? '/\\*[\\s\\S]*?\\*/' : slash], ['s', string + '|`(?:\\\\.|[^`\\\\])*`'], ['m', '@[\\w-]+'], ...(style ? [['a', '[\\w-]+(?=\\s*:)']] : [['k', words(WORDS.code)], ['t', '\\b[A-Z][A-Za-z0-9_]*\\b'], ['f', '\\b[A-Za-z_$][\\w$]*(?=\\()']]), ['n', number]];
-    return { flags: 'g', rules: ext === 'vue' ? [...xml, ...code] : code };
-  }
-  return null;
-}
-
-function highlight(name, text) {
-  const out = document.createDocumentFragment();
-  const lang = text.length <= 200000 && rulesFor(name, text);
-  if (lang) {
-    const pattern = new RegExp(lang.rules.map(([, source]) => '(' + source + ')').join('|'), lang.flags);
-    let last = 0;
-    for (const m of text.matchAll(pattern)) {
-      if (!m[0]) continue;
-      const group = m.findIndex((v, i) => i && v !== undefined);
-      out.append(text.slice(last, m.index), el('span', 'tk-' + lang.rules[group - 1][0], m[0]));
-      last = m.index + m[0].length;
-    }
-    out.append(text.slice(last));
-  } else out.append(text);
-  return out;
-}
-
 const drafts = new Map(); // 저장하지 않은 수정: 경로 -> { text, base, version }
 let opened = null; // 열어 둔 파일: { path, base, version, editable }
 
+// 줄마다 따로 담아 두고 바뀐 줄만 다시 그린다. 큰 파일에서 글자를 칠 때 느려지지 않게
+function paintLines(name, text) {
+  const source = $('source');
+  for (const mark of source.querySelectorAll('.mc')) mark.remove(); // 여러 곳 편집의 커서 표시
+  const unit = indentUnit(text);
+  const tokens = tokenLines(name, text);
+  const keys = tokens.map((parts, i) => unit + (i === tokens.length - 1 ? '$' : ' ') + parts.map(([piece, kind]) => (kind || '') + '\u0001' + piece).join('\u0002'));
+  const old = source.children;
+  if (old[0]?.className !== 'cl') source.replaceChildren();
+  let head = 0, tail = 0;
+  while (head < old.length && head < keys.length && old[head].key === keys[head]) head++;
+  while (tail < old.length - head && tail < keys.length - head && old[old.length - 1 - tail].key === keys[keys.length - 1 - tail]) tail++;
+  for (let i = old.length - tail - 1; i >= head; i--) old[i].remove();
+  const fresh = document.createDocumentFragment();
+  for (let i = head; i < keys.length - tail; i++) {
+    const line = el('span', 'cl');
+    line.key = keys[i];
+    // 마지막 빈 줄에도 커서가 놓이도록 한 칸을 덧붙인다
+    line.append(...lineNodes(tokens[i], unit), i === keys.length - 1 ? ' ' : '\n');
+    fresh.append(line);
+  }
+  source.insertBefore(fresh, old[head] || null);
+  // 안 보이는 줄은 배치를 건너뛰므로 가로 폭은 가장 긴 줄로 직접 정한다 (한글·한자는 두 칸)
+  let longest = 0;
+  for (const line of text.split('\n')) longest = Math.max(longest, line.replace(/\t/g, '    ').replace(/[\u1100-\u11ff\u3000-\u9fff\uac00-\ud7a3\uff00-\uff60]/g, '··').length);
+  source.style.minWidth = `calc(${longest}ch + 48px)`;
+}
+
 function paintCode() {
   const text = $('editor').value;
-  // 마지막 빈 줄에도 커서가 놓이도록 한 칸을 덧붙인다
-  $('source').replaceChildren(highlight($('viewername').textContent, text), ' ');
+  paintLines($('viewername').textContent, text);
   const lines = text.split('\n').length;
-  if ($('numbers').childElementCount !== lines) $('numbers').textContent = Array.from({ length: lines }, (_, i) => i + 1).join('\n');
+  $('numbers').textContent = Array.from({ length: lines }, (_, i) => i + 1).join('\n');
+  paintGutter();
   matchBrace();
+  refreshFind(true);
 }
 
 function showSaveState(note) {
@@ -118,7 +98,27 @@ function showSaveState(note) {
   $('savefile').disabled = !dirty;
   $('revertfile').hidden = !dirty;
   $('overwrite').hidden = note !== 'conflict';
-  $('viewerstate').textContent = note === 'conflict' ? '⚠ 디스크의 파일이 그 사이 바뀌었습니다' : note || (dirty ? '● 저장 안 됨' : '');
+  setText($('viewerstate'), note === 'conflict' ? '⚠ 디스크의 파일이 그 사이 바뀌었습니다' : note || (dirty ? '● 저장 안 됨' : ''));
+}
+
+const isImage = (path) => /\.(png|jpe?g|gif|webp|bmp|ico)$/i.test(path);
+
+// 그림 파일은 글자 대신 그림으로. 누르면 원래 크기와 화면 맞춤을 오간다
+let imageUrl = '';
+async function showImage(target) {
+  const res = await fetch(`/image?ws=${encodeURIComponent(workspace)}&path=${encodeURIComponent(target)}`, { headers: { 'x-devin-ui': '1' } }).catch(() => null);
+  const blob = res?.ok ? await res.blob() : null;
+  if (openPath !== target) return;
+  URL.revokeObjectURL(imageUrl);
+  if (!blob) return $('imageview').replaceChildren(el('small', '', '그림을 읽지 못했습니다.'));
+  imageUrl = URL.createObjectURL(blob);
+  const img = el('img');
+  img.alt = target.split(/[\\/]/).at(-1);
+  img.title = '누르면 원래 크기로 봅니다';
+  img.onload = () => { if (openPath === target) $('viewerinfo').textContent = `${img.naturalWidth} × ${img.naturalHeight} · ${Math.ceil(blob.size / 1024)}KB · ${target}`; };
+  img.onclick = () => img.classList.toggle('full');
+  img.src = imageUrl;
+  $('imageview').replaceChildren(img);
 }
 
 async function openFile(target) {
@@ -132,11 +132,13 @@ async function openFile(target) {
   openPath = target;
   const data = await readPath('file', target);
   if (openPath !== target) return;
+  const image = isImage(target) && !data.error;
   const readable = data.text !== undefined;
-  const disk = readable ? data.text.replace(/\r\n/g, '\n') : data.error || data.note;
+  const disk = image ? '' : readable ? data.text.replace(/\r\n/g, '\n') : data.error || data.note;
   const draft = drafts.get(target);
-  if (readable && !openFiles().includes(target)) openFiles().push(target);
-  opened = { path: target, base: draft?.base ?? disk, version: draft?.version ?? data.version, editable: readable && data.encoding === 'UTF-8' };
+  if ((readable || image) && !openFiles().includes(target)) openFiles().push(target);
+  if (readable || image) rememberRecent?.(target);
+  opened = { path: target, base: draft?.base ?? disk, version: draft?.version ?? data.version, editable: readable && !image && data.encoding === 'UTF-8', readable, image };
   $('viewername').textContent = target.split(/[\\/]/).at(-1);
   $('viewerinfo').textContent = [data.encoding, data.encoding === 'EUC-KR' ? '보기 전용' : '', target].filter(Boolean).join(' · ');
   $('viewerinfo').title = target;
@@ -148,16 +150,24 @@ async function openFile(target) {
   if (!same || $('editor').value !== value) $('editor').value = value;
   $('editor').readOnly = !opened.editable;
   paintCode();
+  $('imageview').hidden = !image;
+  $('code').hidden = image || (showingDiff && head.path === target);
+  if (image) showImage(target);
   showSaveState(draft && data.version !== draft.version ? 'conflict' : '');
   [$('code').scrollTop, $('code').scrollLeft] = scroll;
   renderTree();
   renderTabs();
+  if (head.path !== target) toggleDiff(false);
+  loadHead();
+  loadGit();
 }
 
 function closeFile() {
   openPath = '';
   opened = null;
+  toggleDiff(false);
   $('viewer').hidden = true;
+  refreshFind(false);
   document.body.classList.remove('viewing');
   $('stage').hidden = false;
   renderTree();
@@ -200,13 +210,14 @@ async function refreshFiles() {
   else renderTree();
 }
 
-function showSide(files) {
-  $('tree').hidden = !files;
-  $('tools').hidden = files;
-  $('tabfiles').classList.toggle('on', files);
-  $('tabtools').classList.toggle('on', !files);
-  remember('side', files ? 'files' : 'tools');
-  if (files) { renderTree(); Promise.resolve(refreshFiles()).then(() => cascade($('tree').children)); }
+function showSide(side) {
+  $('tree').hidden = side !== 'files';
+  $('tools').hidden = side !== 'tools';
+  $('gitpanel').hidden = side !== 'git';
+  for (const name of ['files', 'tools', 'git']) $('tab' + name).classList.toggle('on', name === side);
+  remember('side', side);
+  if (side === 'files') { renderTree(); loadGit(); Promise.resolve(refreshFiles()).then(() => cascade($('tree').children)); }
+  else if (side === 'git') { renderGit(); loadGit(); }
   else cascade(document.querySelectorAll('#dbadd, #mcpfile, #mcp > *, #list .group, #list .gbody:not(.closed) > *'));
 }
 
@@ -247,7 +258,7 @@ function matchBrace() {
     while (low < high) { const mid = (low + high + 1) >> 1; if (parts[mid].start <= i) low = mid; else high = mid - 1; }
     return parts[low];
   };
-  const quiet = (i) => find(i).node.parentElement.matches('.tk-c, .tk-s');
+  const quiet = (i) => find(i).node.parentElement.matches('.tk-c, .tk-d, .tk-s, .tk-o');
   if (quiet(at)) return;
   const range = (i) => {
     const { node, start } = find(i);
